@@ -1,0 +1,77 @@
+import type { ExpoConfig } from "@expo/config-types";
+require("dotenv").config();
+
+const getVariantInfo = () => {
+  if (process.env.APP_VARIANT === "production") {
+    return ["StashNote", "com.vellapps.stashnote"];
+  }
+
+  if (process.env.APP_VARIANT === "preview") {
+    return ["StashNote (Preview)", "com.vellapps.stashnote.preview"];
+  }
+
+  return ["StashNote (Development)", "com.vellapps.stashnote.dev"];
+};
+
+const [appName, bundleId] = getVariantInfo();
+
+const versionCode = Math.round(Date.now() / 10000);
+const buildNumber = `${versionCode}`;
+
+const config: ExpoConfig = {
+  name: appName,
+  slug: "stashnote",
+  version: "1.0.0",
+  jsEngine: "hermes",
+  scheme: "stashnote",
+  icon: "./assets/icon.png",
+  backgroundColor: "#222222",
+  userInterfaceStyle: "automatic",
+  web: {
+    bundler: "metro",
+  },
+  splash: {
+    image: "./assets/splash.png",
+    tabletImage: "./assets/splash.png",
+    backgroundColor: "#222222",
+  },
+  ios: {
+    bundleIdentifier: bundleId,
+    supportsTablet: true,
+    buildNumber,
+    infoPlist: {
+      LSMinimumSystemVersion: "12.0",
+    },
+    config: {
+      usesNonExemptEncryption: false,
+    },
+    privacyManifests: {
+      NSPrivacyAccessedAPITypes: [
+        {
+          NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryUserDefaults",
+          NSPrivacyAccessedAPITypeReasons: ["CA92.1"],
+        },
+      ],
+    },
+  },
+  android: {
+    package: bundleId,
+    versionCode,
+  },
+  plugins: [
+    "expo-font",
+    "expo-router",
+    [
+      "expo-screen-orientation",
+      {
+        initialOrientation: "DEFAULT",
+      },
+    ],
+  ],
+  extra: {},
+  runtimeVersion: {
+    policy: "appVersion",
+  },
+};
+
+module.exports = config;

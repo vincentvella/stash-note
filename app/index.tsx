@@ -1,17 +1,20 @@
-import { useState } from 'react';
-import * as SQLite from 'expo-sqlite';
+import { useState } from "react";
+import * as SQLite from "expo-sqlite";
 import {
   FlatList,
+  ListRenderItem,
+  NativeSyntheticEvent,
   Platform,
   StyleSheet,
   Text,
   TextInput,
+  TextInputSubmitEditingEventData,
   TouchableOpacity,
-} from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { createStore } from 'tinybase';
-import { createLocalPersister } from 'tinybase/persisters/persister-browser';
-import { createExpoSqlitePersister } from 'tinybase/persisters/persister-expo-sqlite';
+} from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { createStore, Store } from "tinybase";
+import { createLocalPersister } from "tinybase/persisters/persister-browser";
+import { createExpoSqlitePersister } from "tinybase/persisters/persister-expo-sqlite";
 import {
   Provider,
   useAddRowCallback,
@@ -22,46 +25,45 @@ import {
   useRow,
   useSetCellCallback,
   useSortedRowIds,
-} from 'tinybase/ui-react';
+} from "tinybase/ui-react";
 
 // The TinyBase table contains the todos, with 'text' and 'done' cells.
-const TODO_TABLE = 'todo';
-const TEXT_CELL = 'text';
-const DONE_CELL = 'done';
+const TODO_TABLE = "todo";
+const TEXT_CELL = "text";
+const DONE_CELL = "done";
 
 // Emojis to decorate each todo.
-const NOT_DONE_ICON = String.fromCodePoint('0x1F7E0');
-const DONE_ICON = String.fromCodePoint('0x2705');
+const NOT_DONE_ICON = String.fromCodePoint(0x1f7e0);
+const DONE_ICON = String.fromCodePoint(0x2705);
 
 // The text input component to add a new todo.
 const NewTodo = () => {
-  const [text, setText] = useState('');
-  const handleSubmitEditing = useAddRowCallback(
-    TODO_TABLE,
-    ({ nativeEvent: { text } }) => {
-      setText('');
-      return { [TEXT_CELL]: text, [DONE_CELL]: false };
-    }
-  );
+  const [text, setText] = useState("");
+  const handleSubmitEditing = useAddRowCallback<
+    NativeSyntheticEvent<TextInputSubmitEditingEventData>
+  >(TODO_TABLE, ({ nativeEvent: { text } }) => {
+    setText("");
+    return { [TEXT_CELL]: text, [DONE_CELL]: false };
+  });
   return (
     <TextInput
       value={text}
       onChangeText={(text) => setText(text)}
       onSubmitEditing={handleSubmitEditing}
-      placeholder='What do you want to do today?'
+      placeholder="What do you want to do today?"
       style={styles.input}
     />
   );
 };
 
 // A single todo component, either 'not done' or 'done': press to toggle.
-const Todo = ({ id }) => {
+const Todo = ({ id }: { id: string }) => {
   const { text, done } = useRow(TODO_TABLE, id);
   const handlePress = useSetCellCallback(
     TODO_TABLE,
     id,
     DONE_CELL,
-    () => (done) => !done
+    () => (done) => !done,
   );
   return (
     <TouchableOpacity
@@ -78,7 +80,7 @@ const Todo = ({ id }) => {
 
 // A list component to show all the todos.
 const Todos = () => {
-  const renderItem = ({ item: id }) => <Todo id={id} />;
+  const renderItem: ListRenderItem<string> = ({ item: id }) => <Todo id={id} />;
   return (
     <FlatList
       data={useSortedRowIds(TODO_TABLE, DONE_CELL)}
@@ -120,32 +122,35 @@ const App = () => {
   );
 };
 
-const useAndStartPersister = (store) =>
+const useAndStartPersister = (store: Store) =>
   // Persist store to Expo SQLite or local storage; load once, then auto-save.
   useCreatePersister(
     store,
     (store) =>
-      Platform.OS === 'web'
-        ? createLocalPersister(store, 'todos')
-        : createExpoSqlitePersister(store, SQLite.openDatabaseSync('todos.db')),
+      Platform.OS === "web"
+        ? createLocalPersister(store, "todos")
+        : createExpoSqlitePersister(store, SQLite.openDatabaseSync("todos.db")),
     [],
-    (persister) => persister.load().then(persister.startAutoSave)
+    async (persister) => {
+      await persister.load();
+      await persister.startAutoSave();
+    },
   );
 
 // Styles for the app.
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     flex: 1,
     margin: 16,
   },
   heading: {
     fontSize: 24,
-    fontWeight: 'bold',
-    textAlign: 'center',
+    fontWeight: "bold",
+    textAlign: "center",
   },
   input: {
-    borderColor: '#999',
+    borderColor: "#999",
     borderRadius: 8,
     borderWidth: 2,
     flex: 0,
@@ -162,10 +167,10 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 16,
     padding: 16,
-    backgroundColor: '#ffd',
+    backgroundColor: "#ffd",
   },
   done: {
-    backgroundColor: '#dfd',
+    backgroundColor: "#dfd",
   },
   todoText: {
     fontSize: 20,
@@ -173,7 +178,7 @@ const styles = StyleSheet.create({
   clearTodos: {
     margin: 16,
     flex: 0,
-    textAlign: 'center',
+    textAlign: "center",
     fontSize: 16,
   },
 });
