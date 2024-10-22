@@ -5,8 +5,8 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import "react-native-reanimated";
 import { ThemeProvider } from "@react-navigation/native";
-import { useReactNavigationTheme } from "@/hooks/theme/useReactNavigationTheme";
-import { ThemeContextProvider } from "@/hooks/theme/ThemeContext";
+import { useReactNavigationTheme } from "@/src/hooks/theme/useReactNavigationTheme";
+import { ThemeContextProvider } from "@/src/hooks/theme/ThemeContext";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -31,7 +31,7 @@ function RootLayout() {
   return (
     <ThemeProvider value={theme}>
       <Stack>
-        <Stack.Screen name="index" />
+        <Stack.Screen name="index" options={{ headerTitle: "StashNote" }} />
         <Stack.Screen name="+not-found" />
       </Stack>
     </ThemeProvider>

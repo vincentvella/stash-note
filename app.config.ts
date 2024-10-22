@@ -25,7 +25,7 @@ const config: ExpoConfig = {
   jsEngine: "hermes",
   scheme: "stashnote",
   icon: "./assets/icon.png",
-  backgroundColor: "#222222",
+  backgroundColor: "#0369a1",
   userInterfaceStyle: "automatic",
   web: {
     bundler: "metro",
@@ -33,7 +33,8 @@ const config: ExpoConfig = {
   splash: {
     image: "./assets/splash.png",
     tabletImage: "./assets/splash.png",
-    backgroundColor: "#222222",
+    resizeMode: "cover",
+    backgroundColor: "#0369a1",
   },
   ios: {
     bundleIdentifier: bundleId,

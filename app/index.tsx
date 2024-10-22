@@ -1,36 +1,15 @@
 import { useState } from "react";
-import * as SQLite from "expo-sqlite";
 import {
   FlatList,
-  ListRenderItem,
-  NativeSyntheticEvent,
-  Platform,
   StyleSheet,
   Text,
   TextInput,
-  TextInputSubmitEditingEventData,
   TouchableOpacity,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { createStore, Store } from "tinybase";
-import { createLocalPersister } from "tinybase/persisters/persister-browser";
-import { createExpoSqlitePersister } from "tinybase/persisters/persister-expo-sqlite";
-import {
-  Provider,
-  useAddRowCallback,
-  useCreatePersister,
-  useCreateStore,
-  useDelTableCallback,
-  useHasTable,
-  useRow,
-  useSetCellCallback,
-  useSortedRowIds,
-} from "tinybase/ui-react";
-
-// The TinyBase table contains the todos, with 'text' and 'done' cells.
-const TODO_TABLE = "todo";
-const TEXT_CELL = "text";
-const DONE_CELL = "done";
+import { observer } from "@legendapp/state/react";
+import { addTodo, todos$ as _todos$, toggleDone } from "@/src/db/SupaLegend";
+import { Tables } from "@/src/db/database.types";
 
 // Emojis to decorate each todo.
 const NOT_DONE_ICON = String.fromCodePoint(0x1f7e0);
@@ -39,12 +18,10 @@ const DONE_ICON = String.fromCodePoint(0x2705);
 // The text input component to add a new todo.
 const NewTodo = () => {
   const [text, setText] = useState("");
-  const handleSubmitEditing = useAddRowCallback<
-    NativeSyntheticEvent<TextInputSubmitEditingEventData>
-  >(TODO_TABLE, ({ nativeEvent: { text } }) => {
+  const handleSubmitEditing = ({ nativeEvent: { text } }) => {
     setText("");
-    return { [TEXT_CELL]: text, [DONE_CELL]: false };
-  });
+    addTodo(text);
+  };
   return (
     <TextInput
       value={text}
@@ -57,43 +34,48 @@ const NewTodo = () => {
 };
 
 // A single todo component, either 'not done' or 'done': press to toggle.
-const Todo = ({ id }: { id: string }) => {
-  const { text, done } = useRow(TODO_TABLE, id);
-  const handlePress = useSetCellCallback(
-    TODO_TABLE,
-    id,
-    DONE_CELL,
-    () => (done) => !done,
-  );
+const Todo = ({ todo }: { todo: Tables<"todos"> }) => {
+  const handlePress = () => {
+    toggleDone(todo.id);
+  };
   return (
     <TouchableOpacity
-      key={id}
+      key={todo.id}
       onPress={handlePress}
-      style={[styles.todo, done ? styles.done : null]}
+      style={[styles.todo, todo.done ? styles.done : null]}
     >
       <Text style={styles.todoText}>
-        {done ? DONE_ICON : NOT_DONE_ICON} {text}
+        {todo.done ? DONE_ICON : NOT_DONE_ICON} {todo.text}
       </Text>
     </TouchableOpacity>
   );
 };
 
 // A list component to show all the todos.
-const Todos = () => {
-  const renderItem: ListRenderItem<string> = ({ item: id }) => <Todo id={id} />;
-  return (
-    <FlatList
-      data={useSortedRowIds(TODO_TABLE, DONE_CELL)}
-      renderItem={renderItem}
-      style={styles.todos}
-    />
+const Todos = observer(({ todos$ }: { todos$: typeof _todos$ }) => {
+  // Get the todos from the state and subscribe to updates
+  const todos = todos$.get();
+  const renderItem = ({ item: todo }: { item: Tables<"todos"> }) => (
+    <Todo todo={todo} />
   );
-};
+  if (todos)
+    return (
+      <FlatList
+        data={Object.values(todos)}
+        renderItem={renderItem}
+        style={styles.todos}
+      />
+    );
+
+  return <></>;
+});
 
 // A button component to delete all the todos, only shows when there are some.
 const ClearTodos = () => {
-  const handlePress = useDelTableCallback(TODO_TABLE);
-  return useHasTable(TODO_TABLE) ? (
+  const handlePress = () => {
+    console.log("delete");
+  };
+  return [].length ? (
     <TouchableOpacity onPress={handlePress}>
       <Text style={styles.clearTodos}>Clear all</Text>
     </TouchableOpacity>
@@ -101,41 +83,18 @@ const ClearTodos = () => {
 };
 
 // The main app.
-const App = () => {
-  // Initialize the (memoized) TinyBase store and persist it.
-  const store = useCreateStore(createStore);
-  useAndStartPersister(store);
-
+const App = observer(() => {
   return (
-    // Wrap the app in TinyBase context, so the store is default throughout and
-    // a SafeAreaProvider/SafeAreaView so it fits the screen.
-    <Provider store={store}>
-      <SafeAreaProvider>
-        <SafeAreaView style={styles.container}>
-          <Text style={styles.heading}>TinyBase Example</Text>
-          <NewTodo />
-          <Todos />
-          <ClearTodos />
-        </SafeAreaView>
-      </SafeAreaProvider>
-    </Provider>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        <Text style={styles.heading}>Legend-State Example</Text>
+        <NewTodo />
+        <Todos todos$={_todos$} />
+        <ClearTodos />
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
-};
-
-const useAndStartPersister = (store: Store) =>
-  // Persist store to Expo SQLite or local storage; load once, then auto-save.
-  useCreatePersister(
-    store,
-    (store) =>
-      Platform.OS === "web"
-        ? createLocalPersister(store, "todos")
-        : createExpoSqlitePersister(store, SQLite.openDatabaseSync("todos.db")),
-    [],
-    async (persister) => {
-      await persister.load();
-      await persister.startAutoSave();
-    },
-  );
+});
 
 // Styles for the app.
 const styles = StyleSheet.create({
