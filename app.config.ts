@@ -24,14 +24,17 @@ const config: ExpoConfig = {
   version: "1.0.0",
   jsEngine: "hermes",
   scheme: "stashnote",
-  icon: "./assets/icon.png",
+  icon: "https://icon-builder.vellapps.com/icon?color=%230369a1&emoji=1f5d2",
   backgroundColor: "#0369a1",
   userInterfaceStyle: "automatic",
   web: {
     bundler: "metro",
+    favicon:
+      "https://icon-builder.vellapps.com/favicon?color=%230369a1&emoji=1f5d2",
   },
   splash: {
-    image: "./assets/splash.png",
+    image:
+      "https://icon-builder.vellapps.com/splash?color=%230369a1&emoji=1f5d2",
     tabletImage: "./assets/splash.png",
     resizeMode: "cover",
     backgroundColor: "#0369a1",
@@ -58,6 +61,11 @@ const config: ExpoConfig = {
   android: {
     package: bundleId,
     versionCode,
+    adaptiveIcon: {
+      foregroundImage:
+        "https://icon-builder.vellapps.com/adaptive?color=%230369a1&emoji=1f5d2",
+      backgroundColor: "#0369a1",
+    },
   },
   plugins: [
     "expo-font",
