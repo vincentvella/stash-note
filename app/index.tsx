@@ -10,6 +10,7 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { observer } from "@legendapp/state/react";
 import { addTodo, todos$ as _todos$, toggleDone } from "@/src/db/SupaLegend";
 import { Tables } from "@/src/db/database.types";
+import { Link } from "expo-router";
 
 // Emojis to decorate each todo.
 const NOT_DONE_ICON = String.fromCodePoint(0x1f7e0);
@@ -91,6 +92,9 @@ const App = observer(() => {
         <NewTodo />
         <Todos todos$={_todos$} />
         <ClearTodos />
+        <Link href="/new">
+          <Text style={styles.link}>New</Text>
+        </Link>
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -102,6 +106,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     flex: 1,
     margin: 16,
+  },
+  link: {
+    color: "#0369a1",
+    fontSize: 16,
+    textAlign: "center",
   },
   heading: {
     fontSize: 24,
