@@ -34,32 +34,35 @@ export type Database = {
   }
   public: {
     Tables: {
-      todos: {
+      notes: {
         Row: {
-          counter: number
           created_at: string | null
           deleted: boolean | null
-          done: boolean | null
+          draft: boolean | null
           id: string
+          parent_id: string | null
           text: string | null
+          title: string | null
           updated_at: string | null
         }
         Insert: {
-          counter?: number
           created_at?: string | null
           deleted?: boolean | null
-          done?: boolean | null
+          draft?: boolean | null
           id?: string
+          parent_id?: string | null
           text?: string | null
+          title?: string | null
           updated_at?: string | null
         }
         Update: {
-          counter?: number
           created_at?: string | null
           deleted?: boolean | null
-          done?: boolean | null
+          draft?: boolean | null
           id?: string
+          parent_id?: string | null
           text?: string | null
+          title?: string | null
           updated_at?: string | null
         }
         Relationships: []

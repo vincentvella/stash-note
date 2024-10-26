@@ -13,9 +13,9 @@ const navigationTheme = {
     notification: colors.white,
   },
   dark: {
-    primary: colors.black,
+    primary: colors.white,
     card: colors.black,
-    text: colors.black,
+    text: colors.white,
     background: colors.neutral[800],
     border: colors.black,
     notification: colors.black,

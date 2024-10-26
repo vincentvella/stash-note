@@ -13,11 +13,6 @@ const supabase = createClient<Database>(
   process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "",
 );
 
-console.log({
-  SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL,
-  SUPABASE_ANON_KEY: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
-});
-
 // Provide a function to generate ids locally
 const generateId = () => uuidv4();
 
@@ -38,17 +33,16 @@ const customSynced = configureSynced(syncedSupabase, {
   fieldDeleted: "deleted",
 });
 
-export const todos$ = observable(
+export const notes$ = observable(
   customSynced({
     supabase,
-    collection: "todos",
-    select: (from) =>
-      from.select("id,counter,text,done,created_at,updated_at,deleted"),
+    collection: "notes",
+    select: (from) => from.select("*"),
     actions: ["read", "create", "update", "delete"],
     realtime: true,
     // Persist data and pending changes locally
     persist: {
-      name: "todos",
+      name: "notes",
       retrySync: true, // Persist pending changes and retry
     },
     retry: {
@@ -57,15 +51,59 @@ export const todos$ = observable(
   }),
 );
 
-export function addTodo(text: string) {
-  const id = generateId();
-  // Add keyed by id to the todos$ observable to trigger a create in Supabase
-  todos$[id].assign({
+export function addNote(
+  id: string,
+  title: string,
+  text: string,
+  parentId?: string,
+) {
+  // Add keyed by id to the notes$ observable to trigger a create in Supabase
+  notes$[id].assign({
     id,
+    title,
     text,
+    draft: false,
+    parent_id: parentId,
   });
 }
 
-export function toggleDone(id: string) {
-  todos$[id].done.set((prev) => !prev);
+export function createDraft(parentId?: string) {
+  const id = generateId();
+  notes$[id].assign({
+    id,
+    draft: true,
+    parent_id: parentId,
+  });
+  return id;
+}
+
+function checkIfEmpty(text: string | null | undefined) {
+  return text === null || text === undefined || text === "";
+}
+
+export function deleteDraftIfEmpty(id: string) {
+  if (
+    checkIfEmpty(notes$[id].text.get()) &&
+    checkIfEmpty(notes$[id].title.get())
+  ) {
+    deleteNote(id);
+  }
+}
+
+export function updateNote(id: string, title: string, text: string) {
+  notes$[id].title.set(title);
+  notes$[id].text.set(text);
+}
+
+export function updateNoteField(
+  id: string,
+  field: "title" | "text",
+  value: string,
+) {
+  notes$[id][field].set(value);
+}
+
+export async function deleteNote(id: string) {
+  await supabase.from("notes").delete({ count: "exact" }).eq("id", id);
+  return;
 }
