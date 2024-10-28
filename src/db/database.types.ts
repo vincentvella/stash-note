@@ -37,7 +37,6 @@ export type Database = {
       notes: {
         Row: {
           created_at: string | null
-          deleted: boolean | null
           draft: boolean | null
           id: string
           parent_id: string | null
@@ -47,7 +46,6 @@ export type Database = {
         }
         Insert: {
           created_at?: string | null
-          deleted?: boolean | null
           draft?: boolean | null
           id?: string
           parent_id?: string | null
@@ -57,7 +55,6 @@ export type Database = {
         }
         Update: {
           created_at?: string | null
-          deleted?: boolean | null
           draft?: boolean | null
           id?: string
           parent_id?: string | null

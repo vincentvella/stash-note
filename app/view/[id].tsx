@@ -1,27 +1,20 @@
 import { useGlobalSearchParams } from "expo-router";
-import { deleteNote, notes$ } from "@/src/db/SupaLegend";
-import { View } from "react-native";
+import { notes$ } from "@/src/db/SupaLegend";
+import { Text, View } from "react-native";
 import Markdown from "react-native-markdown-display";
 import { observer } from "@legendapp/state/react";
-import Button from "@/src/features/core/button";
 
 const Preview = observer(() => {
   const { id } = useGlobalSearchParams();
   const notes = notes$?.get() ?? {};
-  console.log(notes);
   const note = notes[id as string];
-  console.log(note);
-  if (!note) {
+  if (!note?.text) {
     return null;
   }
   return (
     <View>
-      <Button
-        title="Delete"
-        onPress={() => {
-          deleteNote(note.id);
-        }}
-      />
+      <Text className="text-neutral-50 text-2xl py-2">{note.title}</Text>
+      <View className="flex-row bg-neutral-50 opacity-25 h-[1px]" />
       <Markdown style={{ text: { color: "white" } }}>{note.text}</Markdown>
     </View>
   );

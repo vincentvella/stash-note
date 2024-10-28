@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { TextInput, View } from "react-native";
 import {
   createDraft,
-  deleteDraftIfEmpty,
   updateNoteField,
+  useHandleCloseNote,
 } from "@/src/db/SupaLegend";
 import { useEditorStore } from "@/src/features/editor/state";
 
@@ -24,14 +24,14 @@ function useEditField(id: string | undefined, field: "Title" | "Text") {
     if (loadingTimeout.current) {
       clearTimeout(loadingTimeout.current);
     }
+    if (id) {
+      updateNoteField(id, lowercaseField(field), value);
+    }
     timeout.current = setTimeout(() => {
-      if (id) {
-        setSyncing(true);
-        updateNoteField(id, lowercaseField(field), value);
-        loadingTimeout.current = setTimeout(() => {
-          setSyncing(false);
-        }, 1000);
-      }
+      setSyncing(true);
+      loadingTimeout.current = setTimeout(() => {
+        setSyncing(false);
+      }, 1000);
     }, 1000);
   }
   return setValue;
@@ -42,13 +42,18 @@ export default function New() {
   const setActiveId = useEditorStore((state) => state.setActiveId);
   const setTitle = useEditField(id, "Title");
   const setText = useEditField(id, "Text");
+  const titleRef = useRef<TextInput>(null);
+  // if (titleRef.current) {
+  //   titleRef.current?.setNativeProps({ text: "hell" });
+  // }
+
+  useHandleCloseNote(id);
 
   useEffect(() => {
     const draftId = createDraft();
     setId(draftId);
     setActiveId(draftId);
     return () => {
-      deleteDraftIfEmpty(draftId);
       setActiveId(undefined);
     };
   }, []);
@@ -56,6 +61,7 @@ export default function New() {
   return (
     <View className="flex-1 m-2">
       <TextInput
+        ref={titleRef}
         className="text-neutral-50 text-2xl py-2"
         editable={!!id}
         onChangeText={setTitle}

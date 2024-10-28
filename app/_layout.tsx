@@ -1,7 +1,7 @@
 import "../global.css";
 import { useFonts } from "expo-font";
 import Icon from "@expo/vector-icons/Ionicons";
-import { Link, Stack } from "expo-router";
+import { Link, Stack, useGlobalSearchParams, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import "react-native-reanimated";
@@ -11,6 +11,10 @@ import { ThemeContextProvider } from "@/src/hooks/theme/ThemeContext";
 import { HeaderButtonProps } from "@/src/types/navigation";
 import { ActivityIndicator, View } from "react-native";
 import { useEditorStore } from "@/src/features/editor/state";
+import * as DropdownMenu from "zeego/dropdown-menu";
+import { deleteNote } from "@/src/db/SupaLegend";
+import { observer } from "@legendapp/state/react";
+import { NoteNormalizer } from "@/src/features/notes/NoteNormalizer";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -22,7 +26,7 @@ function AddIcon({ tintColor }: HeaderButtonProps) {
   );
 }
 
-function PreviewIcon({ tintColor }: HeaderButtonProps) {
+function ViewIcon({ tintColor }: HeaderButtonProps) {
   const syncing = useEditorStore(
     (state) => state.syncingTitle || state.syncingText,
   );
@@ -30,14 +34,43 @@ function PreviewIcon({ tintColor }: HeaderButtonProps) {
   return (
     <View className="flex-row items-center gap-1">
       {syncing && <ActivityIndicator color={tintColor} />}
-      <Link href={`/preview/${id}`}>
+      <Link href={`/view/${id}`}>
         <Icon name="reader-sharp" size={24} color={tintColor} />
       </Link>
     </View>
   );
 }
 
-function RootLayout() {
+function CustomBackButton({ tintColor }: HeaderButtonProps) {
+  return (
+    <Link href="/">
+      <Icon name="chevron-back" size={24} color={tintColor} />
+    </Link>
+  );
+}
+
+function ViewOptions({ tintColor }: HeaderButtonProps) {
+  const { id } = useGlobalSearchParams();
+  const { navigate } = useRouter();
+  const handlePress = () => {
+    deleteNote(id as string);
+    navigate("/");
+  };
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger>
+        <Icon name="ellipsis-vertical" size={24} color={tintColor} />
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content>
+        <DropdownMenu.Item key="delete" destructive onSelect={handlePress}>
+          <DropdownMenu.ItemTitle>Delete</DropdownMenu.ItemTitle>
+        </DropdownMenu.Item>
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+  );
+}
+
+const RootLayout = observer(() => {
   const theme = useReactNavigationTheme();
 
   const [loaded] = useFonts({
@@ -56,6 +89,7 @@ function RootLayout() {
 
   return (
     <ThemeProvider value={theme}>
+      <NoteNormalizer />
       <Stack>
         <Stack.Screen
           name="index"
@@ -66,15 +100,23 @@ function RootLayout() {
         />
         <Stack.Screen
           name="new"
-          options={{ headerTitle: "New Note", headerRight: PreviewIcon }}
+          options={{
+            headerTitle: "New Note",
+            headerRight: ViewIcon,
+            gestureEnabled: false,
+            headerLeft: (props) => <CustomBackButton {...props} />,
+          }}
         />
 
-        <Stack.Screen name="preview/[id]" />
+        <Stack.Screen
+          name="view/[id]"
+          options={{ headerTitle: "Preview", headerRight: ViewOptions }}
+        />
         <Stack.Screen name="+not-found" />
       </Stack>
     </ThemeProvider>
   );
-}
+});
 
 export default function App() {
   return (
