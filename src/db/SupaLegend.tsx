@@ -120,6 +120,7 @@ export function useHandleCloseNote(id: string | undefined) {
         ],
         { cancelable: false },
       );
+      return;
     }
     convertToNote(id);
     return callback();

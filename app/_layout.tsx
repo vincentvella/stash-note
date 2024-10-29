@@ -56,10 +56,20 @@ function PreviewEditNote({ tintColor }: HeaderButtonProps) {
   );
 }
 
-function CustomBackButton({ tintColor }: HeaderButtonProps) {
-  const { back } = useRouter();
+function CustomNewBackButton({ tintColor }: HeaderButtonProps) {
   return (
-    <Icon name="chevron-back" size={24} color={tintColor} onPress={back} />
+    <Link href="/">
+      <Icon name="chevron-back" size={24} color={tintColor} />
+    </Link>
+  );
+}
+
+function CustomBackButton({ tintColor }: HeaderButtonProps) {
+  const id = useEditorStore((state) => state.activeId);
+  return (
+    <Link href={`note/${id}`}>
+      <Icon name="chevron-back" size={24} color={tintColor} />
+    </Link>
   );
 }
 
@@ -124,7 +134,7 @@ const RootLayout = observer(() => {
             headerTitle: "New Note",
             headerRight: EditorIcons,
             gestureEnabled: false,
-            headerLeft: (props) => <CustomBackButton {...props} />,
+            headerLeft: (props) => <CustomNewBackButton {...props} />,
           }}
         />
         <Stack.Screen
