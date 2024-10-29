@@ -10,7 +10,7 @@ import { EmptyNotes } from "./EmptyNotes";
 const Note = ({ note }: { note: Tables<"notes"> }) => {
   const { push } = useRouter();
   const handlePress = () => {
-    push(`/view/${note.id}`);
+    push(`/note/${note.id}`);
   };
   const { colorScheme } = useTheme();
   return (

@@ -26,7 +26,7 @@ function AddIcon({ tintColor }: HeaderButtonProps) {
   );
 }
 
-function ViewIcon({ tintColor }: HeaderButtonProps) {
+function EditorIcons({ tintColor }: HeaderButtonProps) {
   const syncing = useEditorStore(
     (state) => state.syncingTitle || state.syncingText,
   );
@@ -34,7 +34,22 @@ function ViewIcon({ tintColor }: HeaderButtonProps) {
   return (
     <View className="flex-row items-center gap-1">
       {syncing && <ActivityIndicator color={tintColor} />}
-      <Link href={`/view/${id}`}>
+      <Link href={`preview/${id}`}>
+        <Icon name="reader-sharp" size={24} color={tintColor} />
+      </Link>
+    </View>
+  );
+}
+
+function PreviewEditNote({ tintColor }: HeaderButtonProps) {
+  const syncing = useEditorStore(
+    (state) => state.syncingTitle || state.syncingText,
+  );
+  const id = useEditorStore((state) => state.activeId);
+  return (
+    <View className="flex-row items-center gap-1">
+      {syncing && <ActivityIndicator color={tintColor} />}
+      <Link href={`note/${id}/preview`}>
         <Icon name="reader-sharp" size={24} color={tintColor} />
       </Link>
     </View>
@@ -42,17 +57,19 @@ function ViewIcon({ tintColor }: HeaderButtonProps) {
 }
 
 function CustomBackButton({ tintColor }: HeaderButtonProps) {
+  const { back } = useRouter();
   return (
-    <Link href="/">
-      <Icon name="chevron-back" size={24} color={tintColor} />
-    </Link>
+    <Icon name="chevron-back" size={24} color={tintColor} onPress={back} />
   );
 }
 
 function ViewOptions({ tintColor }: HeaderButtonProps) {
   const { id } = useGlobalSearchParams();
   const { navigate } = useRouter();
-  const handlePress = () => {
+  const handleEdit = () => {
+    navigate(`/note/${id}/edit`);
+  };
+  const handleDelete = () => {
     deleteNote(id as string);
     navigate("/");
   };
@@ -62,7 +79,10 @@ function ViewOptions({ tintColor }: HeaderButtonProps) {
         <Icon name="ellipsis-vertical" size={24} color={tintColor} />
       </DropdownMenu.Trigger>
       <DropdownMenu.Content>
-        <DropdownMenu.Item key="delete" destructive onSelect={handlePress}>
+        <DropdownMenu.Item key="edit" onSelect={handleEdit}>
+          <DropdownMenu.ItemTitle>Edit</DropdownMenu.ItemTitle>
+        </DropdownMenu.Item>
+        <DropdownMenu.Item key="delete" destructive onSelect={handleDelete}>
           <DropdownMenu.ItemTitle>Delete</DropdownMenu.ItemTitle>
         </DropdownMenu.Item>
       </DropdownMenu.Content>
@@ -102,15 +122,31 @@ const RootLayout = observer(() => {
           name="new"
           options={{
             headerTitle: "New Note",
-            headerRight: ViewIcon,
+            headerRight: EditorIcons,
             gestureEnabled: false,
             headerLeft: (props) => <CustomBackButton {...props} />,
           }}
         />
-
         <Stack.Screen
-          name="view/[id]"
+          name="preview/[id]"
+          options={{ headerTitle: "Preview" }}
+        />
+        <Stack.Screen
+          name="note/[id]"
           options={{ headerTitle: "Preview", headerRight: ViewOptions }}
+        />
+        <Stack.Screen
+          name="note/[id]/edit"
+          options={{
+            headerTitle: "Edit Note",
+            headerRight: PreviewEditNote,
+            gestureEnabled: false,
+            headerLeft: (props) => <CustomBackButton {...props} />,
+          }}
+        />
+        <Stack.Screen
+          name="note/[id]/preview"
+          options={{ headerTitle: "Preview" }}
         />
         <Stack.Screen name="+not-found" />
       </Stack>
