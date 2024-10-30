@@ -39,7 +39,9 @@ const Item = ({ item: note }: { item: Tables<"notes"> }) => (
 
 export const NoteList = observer(() => {
   const notes = notes$.get() ?? {};
-  const data = Object.values(notes).filter((note) => note.id && note.title);
+  const data = Object.values(notes).filter(
+    (note) => note.id && note.title && !note.parent_id,
+  );
   return (
     <FlatList
       keyExtractor={(item) => item.id}

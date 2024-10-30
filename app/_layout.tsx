@@ -8,7 +8,10 @@ import "react-native-reanimated";
 import { ThemeProvider } from "@react-navigation/native";
 import { useReactNavigationTheme } from "@/src/hooks/theme/useReactNavigationTheme";
 import { ThemeContextProvider } from "@/src/hooks/theme/ThemeContext";
-import { HeaderButtonProps } from "@/src/types/navigation";
+import {
+  CustomBackHeaderButtonProps,
+  HeaderButtonProps,
+} from "@/src/types/navigation";
 import { ActivityIndicator, View } from "react-native";
 import { useEditorStore } from "@/src/features/editor/state";
 import * as DropdownMenu from "zeego/dropdown-menu";
@@ -56,18 +59,11 @@ function PreviewEditNote({ tintColor }: HeaderButtonProps) {
   );
 }
 
-function CustomNewBackButton({ tintColor }: HeaderButtonProps) {
-  return (
-    <Link href="/">
-      <Icon name="chevron-back" size={24} color={tintColor} />
-    </Link>
-  );
-}
-
-function CustomBackButton({ tintColor }: HeaderButtonProps) {
+function CustomBackButton({ tintColor, href }: CustomBackHeaderButtonProps) {
   const id = useEditorStore((state) => state.activeId);
+  const parentId = useEditorStore((state) => state.activeParentId);
   return (
-    <Link href={`note/${id}`}>
+    <Link href={href(id, parentId)}>
       <Icon name="chevron-back" size={24} color={tintColor} />
     </Link>
   );
@@ -134,7 +130,9 @@ const RootLayout = observer(() => {
             headerTitle: "New Note",
             headerRight: EditorIcons,
             gestureEnabled: false,
-            headerLeft: (props) => <CustomNewBackButton {...props} />,
+            headerLeft: (props) => (
+              <CustomBackButton href={() => "/"} {...props} />
+            ),
           }}
         />
         <Stack.Screen
@@ -143,15 +141,36 @@ const RootLayout = observer(() => {
         />
         <Stack.Screen
           name="note/[id]"
-          options={{ headerTitle: "Preview", headerRight: ViewOptions }}
+          options={{
+            headerTitle: "",
+            headerRight: ViewOptions,
+            headerBackTitle: "Notes",
+          }}
         />
         <Stack.Screen
-          name="note/[id]/edit"
+          name="note/[id]/[child]"
+          options={{ headerTitle: "", headerRight: ViewOptions }}
+        />
+        <Stack.Screen
+          name="note/[id]/edit/index"
           options={{
             headerTitle: "Edit Note",
             headerRight: PreviewEditNote,
             gestureEnabled: false,
-            headerLeft: (props) => <CustomBackButton {...props} />,
+            headerLeft: (props) => (
+              <CustomBackButton href={(id) => `note/${id}`} {...props} />
+            ),
+          }}
+        />
+        <Stack.Screen
+          name="note/[id]/edit/newChild"
+          options={{
+            headerTitle: "Edit Note",
+            headerRight: PreviewEditNote,
+            gestureEnabled: false,
+            headerLeft: (props) => (
+              <CustomBackButton href={(id) => `note/${id}/edit`} {...props} />
+            ),
           }}
         />
         <Stack.Screen
