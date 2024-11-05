@@ -37,12 +37,11 @@ function useEditField(id: string | undefined, field: "Title" | "Text") {
 
 type EditorProps = {
   id: string | undefined;
-  parentId?: string;
   title?: string;
   text?: string;
 };
 
-export default function Editor({ id, title, text, parentId }: EditorProps) {
+export default function Editor({ id, title, text }: EditorProps) {
   const setTitle = useEditField(id, "Title");
   const setText = useEditField(id, "Text");
   const titleRef = useRef<TextInput>(null);

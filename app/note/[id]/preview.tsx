@@ -1,10 +1,9 @@
-import { useGlobalSearchParams } from "expo-router";
-import { observer } from "@legendapp/state/react";
+import { useLocalSearchParams } from "expo-router";
 import Note from "@/src/features/viewer/Note";
 
-const Preview = observer(() => {
-  const { id } = useGlobalSearchParams();
-  return <Note id={id as string} />;
-});
+const Preview = () => {
+  const { id } = useLocalSearchParams();
+  return <Note id={id as string} preview />;
+};
 
 export default Preview;

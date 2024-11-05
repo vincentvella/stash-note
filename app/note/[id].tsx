@@ -1,9 +1,9 @@
-import { useGlobalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import Note from "@/src/features/viewer/Note";
 
 const NoteViewer = () => {
-  const { id } = useGlobalSearchParams();
-  return <Note id={id as string} />;
+  const { id } = useLocalSearchParams();
+  return <Note key={id as string} id={id as string} />;
 };
 
 export default NoteViewer;
