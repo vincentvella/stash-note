@@ -4,6 +4,7 @@ import Icon from "@expo/vector-icons/Ionicons";
 import {
   Link,
   Stack,
+  useGlobalSearchParams,
   useLocalSearchParams,
   useNavigationContainerRef,
   useRouter,
@@ -80,14 +81,21 @@ function CustomBackButton({ tintColor }: CustomBackHeaderButtonProps) {
 }
 
 function ViewOptions({ tintColor }: HeaderButtonProps) {
-  const { id, child } = useLocalSearchParams();
+  const { id, child } = useGlobalSearchParams();
   const { push, back } = useRouter();
   const handleEdit = () => {
     push(child ? `/note/${id}/${child}/edit` : `/note/${id}/edit`);
   };
   const handleDelete = () => {
-    deleteNote(id as string);
+    if (child) {
+      deleteNote(child as string);
+    } else {
+      deleteNote(id as string);
+    }
     back();
+    if (child) {
+      back();
+    }
   };
   return (
     <DropdownMenu.Root>
@@ -132,6 +140,7 @@ const RootLayout = observer(() => {
       <Stack>
         <Stack.Screen
           name="index"
+          getId={() => `index`}
           options={{
             headerTitle: "StashNote",
             headerRight: AddIcon,
@@ -139,6 +148,7 @@ const RootLayout = observer(() => {
         />
         <Stack.Screen
           name="note/[id]"
+          getId={({ params }) => `note/${params?.id}`}
           options={{
             headerTitle: "",
             headerRight: ViewOptions,
@@ -147,6 +157,7 @@ const RootLayout = observer(() => {
         />
         <Stack.Screen
           name="note/[id]/[child]"
+          getId={({ params }) => `note/${params?.id}/${params?.child}`}
           options={{
             headerTitle: "",
             headerRight: (props) => <ViewOptions {...props} />,
@@ -155,6 +166,7 @@ const RootLayout = observer(() => {
         {/* Create New Notes */}
         <Stack.Screen
           name="new"
+          getId={() => `new`}
           options={{
             headerTitle: "New Note",
             headerRight: EditorIcons,
@@ -166,6 +178,7 @@ const RootLayout = observer(() => {
         />
         <Stack.Screen
           name="note/[id]/edit/newChild"
+          getId={({ params }) => `note/${params?.id}/edit/newChild`}
           options={{
             headerTitle: "Edit Note",
             headerRight: PreviewEditNote,
@@ -178,6 +191,7 @@ const RootLayout = observer(() => {
         {/* Edit Existing Notes */}
         <Stack.Screen
           name="note/[id]/edit"
+          getId={({ params }) => `note/${params?.id}/edit`}
           options={{
             headerTitle: "Edit Note",
             headerRight: PreviewEditNote,
@@ -189,6 +203,7 @@ const RootLayout = observer(() => {
         />
         <Stack.Screen
           name="note/[id]/[child]/edit"
+          getId={({ params }) => `note/${params?.id}/${params?.child}/edit`}
           options={{
             headerTitle: "",
             headerRight: PreviewEditNote,
@@ -197,10 +212,12 @@ const RootLayout = observer(() => {
         {/* Preview Link */}
         <Stack.Screen
           name="note/[id]/preview"
+          getId={({ params }) => `note/${params?.id}/preview`}
           options={{ headerTitle: "Preview" }}
         />
         <Stack.Screen
           name="note/[id]/[child]/preview"
+          getId={({ params }) => `note/${params?.id}/${params?.child}/preview`}
           options={{ headerTitle: "" }}
         />
         <Stack.Screen name="+not-found" />

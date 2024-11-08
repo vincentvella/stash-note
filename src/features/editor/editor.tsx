@@ -1,9 +1,7 @@
 import { useEffect, useRef } from "react";
-import { ScrollView, Text, TextInput, View } from "react-native";
+import { TextInput, View } from "react-native";
 import { updateNoteField, useHandleCloseNote } from "@/src/db/SupaLegend";
 import { useEditorStore } from "@/src/features/editor/state";
-import Icon from "@expo/vector-icons/Ionicons";
-import Button from "../core/button";
 
 function lowercaseField(field: "Title" | "Text"): "title" | "text" {
   return field.toLowerCase() as "title" | "text";
@@ -67,16 +65,6 @@ export default function Editor({ id, title, text }: EditorProps) {
         onChangeText={setTitle}
         placeholder="Title"
       />
-      <View className="flex-row bg-neutral-50 opacity-25 h-[1px]" />
-      <ScrollView className="flex-0 flex-grow-0 flex-row" horizontal>
-        <Button
-          href={`note/${id}/edit/newChild`}
-          className="my-2 p-2 border border-neutral-50 rounded-full flex-row items-center"
-        >
-          <Text className="text-neutral-50">Add Page</Text>
-          <Icon name="add" size={20} color="#fafafa" />
-        </Button>
-      </ScrollView>
       <View className="flex-row bg-neutral-50 opacity-25 h-[1px]" />
       <TextInput
         ref={textRef}

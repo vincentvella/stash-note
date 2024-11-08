@@ -3,7 +3,7 @@ import Note from "@/src/features/viewer/Note";
 
 const ChildNoteViewer = () => {
   const { child } = useLocalSearchParams();
-  return <Note key={child as string} id={child as string} />;
+  return <Note id={child as string} />;
 };
 
 export default ChildNoteViewer;
