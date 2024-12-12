@@ -24,10 +24,18 @@ const navigationTheme = {
 
 export function useReactNavigationTheme() {
   const { colorScheme } = useTheme();
-  return useMemo(() => {
+  return useMemo<Theme>(() => {
     return {
       dark: colorScheme === "dark",
       colors: navigationTheme[colorScheme],
+      fonts: {
+        thin: { fontFamily: "SpaceMono-Regular", fontWeight: "100" },
+        light: { fontFamily: "SpaceMono-Regular", fontWeight: "200" },
+        regular: { fontFamily: "SpaceMono-Regular", fontWeight: "normal" },
+        medium: { fontFamily: "SpaceMono-Regular", fontWeight: "500" },
+        bold: { fontFamily: "SpaceMono-Regular", fontWeight: "bold" },
+        heavy: { fontFamily: "SpaceMono-Regular", fontWeight: "800" },
+      },
     };
   }, [colorScheme]);
 }

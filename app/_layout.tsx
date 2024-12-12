@@ -126,7 +126,7 @@ const RootLayout = observer(() => {
 
   useEffect(() => {
     if (loaded) {
-      SplashScreen.hideAsync();
+      SplashScreen.hide();
     }
   }, [loaded]);
 

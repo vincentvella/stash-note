@@ -6,7 +6,7 @@ export type HeaderButtonProps = {
   /**
    * Whether it's possible to navigate back in stack.
    */
-  canGoBack: boolean;
+  canGoBack?: boolean;
 };
 
 export interface CustomBackHeaderButtonProps extends HeaderButtonProps {
