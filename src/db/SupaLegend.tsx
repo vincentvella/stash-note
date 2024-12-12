@@ -6,9 +6,9 @@ import "react-native-get-random-values";
 import { v4 as uuidv4 } from "uuid";
 import { configureSynced } from "@legendapp/state/sync";
 import { observablePersistAsyncStorage } from "@legendapp/state/persist-plugins/async-storage";
+import { usePreventRemove } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Alert } from "react-native";
-import { useEffect } from "react";
 import { useNavigation } from "expo-router";
 
 const supabase = createClient<Database>(
@@ -68,6 +68,9 @@ function checkIfEmpty(text: string | null | undefined) {
 
 export function deleteDraftIfEmpty(id: string) {
   const note = notes$[id].get();
+  if (!note) {
+    return false;
+  }
   if (checkIfEmpty(note.text) && checkIfEmpty(note.title)) {
     deleteNote(id);
     return true;
@@ -77,54 +80,44 @@ export function deleteDraftIfEmpty(id: string) {
 
 export function useHandleCloseNote(id: string | undefined) {
   const navigation = useNavigation();
+  const note = id ? notes$[id].get() : undefined;
+  const isEmpty = checkIfEmpty(note?.title);
 
-  useEffect(() => {
-    const listener = navigation.addListener("beforeRemove", (e) => {
-      // Prevent default behavior of leaving the screen
-      e.preventDefault();
-      if (id) {
-        handleCloseNote(id, () => navigation.dispatch(e.data.action));
-      }
-    });
-    return () => {
-      navigation.removeListener("beforeRemove", listener);
-    };
-  }, [navigation, id]);
-
-  function handleCloseNote(id: string, callback: () => void) {
-    if (deleteDraftIfEmpty(id)) {
-      return callback();
-    }
-    const note = notes$[id].get();
+  usePreventRemove(isEmpty, ({ data }) => {
     if (!note) {
       return;
     }
-    if (checkIfEmpty(note.title)) {
-      Alert.alert(
-        "No title entered",
-        "Please enter a title to save this note",
-        [
-          {
-            text: "Edit",
-            onPress: () => {},
-            style: "cancel",
-          },
-          {
-            text: "Discard",
-            style: "destructive",
-            onPress: () => {
-              deleteNote(id);
-              callback();
+    if (id) {
+      if (deleteDraftIfEmpty(id)) {
+        return navigation.dispatch(data.action);
+      }
+      if (checkIfEmpty(note.title)) {
+        Alert.alert(
+          "No title entered",
+          "Please enter a title to save this note",
+          [
+            {
+              text: "Edit",
+              onPress: () => {},
+              style: "cancel",
             },
-          },
-        ],
-        { cancelable: false },
-      );
-      return;
+            {
+              text: "Discard",
+              style: "destructive",
+              onPress: () => {
+                deleteNote(id);
+                return navigation.dispatch(data.action);
+              },
+            },
+          ],
+          { cancelable: false },
+        );
+        return;
+      }
+      convertToNote(id);
     }
-    convertToNote(id);
-    return callback();
-  }
+    return navigation.dispatch(data.action);
+  });
 }
 
 export function updateNoteField(

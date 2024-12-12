@@ -8,10 +8,3 @@ export type HeaderButtonProps = {
    */
   canGoBack?: boolean;
 };
-
-export interface CustomBackHeaderButtonProps extends HeaderButtonProps {
-  /**
-   * Where to navigate back to.
-   */
-  href: (id?: string, parentId?: string) => string;
-}

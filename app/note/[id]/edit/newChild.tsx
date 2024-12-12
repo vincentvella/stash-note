@@ -1,10 +1,10 @@
 import { createDraft } from "@/src/db/SupaLegend";
-import Editor from "@/src/features/editor/editor";
 import { useEditorStore } from "@/src/features/editor/state";
+import Note from "@/src/features/viewer/Note";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 
-export default function Edit() {
+export default function NewChild() {
   const { id } = useLocalSearchParams();
   const [childId, setChildId] = useState<string | undefined>();
 
@@ -12,7 +12,6 @@ export default function Edit() {
 
   useEffect(() => {
     const draftId = createDraft(id as string);
-    console.log({ draftId, id });
     setChildId(draftId);
     setActiveId(draftId);
     return () => {
@@ -22,5 +21,5 @@ export default function Edit() {
 
   if (!childId) return null;
 
-  return <Editor id={childId as string} />;
+  return <Note id={childId as string} />;
 }

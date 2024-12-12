@@ -1,6 +1,6 @@
 import { createDraft } from "@/src/db/SupaLegend";
-import Editor from "@/src/features/editor/editor";
 import { useEditorStore } from "@/src/features/editor/state";
+import Note from "@/src/features/viewer/Note";
 import { useEffect, useState } from "react";
 
 export default function New() {
@@ -16,5 +16,5 @@ export default function New() {
     };
   }, []);
 
-  return <Editor id={id} />;
+  return <Note id={id as string} />;
 }

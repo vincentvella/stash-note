@@ -3,15 +3,16 @@ import { useRouter } from "expo-router";
 import { cssInterop } from "nativewind";
 import { PropsWithChildren } from "react";
 import { ActivityIndicator, Text, TextProps } from "react-native";
-import { PressableScale } from "react-native-pressable-scale";
-import type { PressableScaleProps } from "react-native-pressable-scale";
+import { PressableScale, NativePressableScaleProps } from "./PressableScale";
 
 const BaseButton = cssInterop(PressableScale, {
   className: "style",
 });
 
 interface BaseButtonProps
-  extends PropsWithChildren<Omit<PressableScaleProps, "children">> {
+  extends PropsWithChildren<
+    Omit<NativePressableScaleProps, "children" | "onPress">
+  > {
   loading?: boolean;
   disabled?: boolean;
   textProps?: TextProps & { className?: string };
