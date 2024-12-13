@@ -1,4 +1,4 @@
-import { View, AppState, Image } from "react-native";
+import { View, AppState, Image, Text } from "react-native";
 import { supabase } from "@/src/db/SupaLegend";
 import Icon from "@expo/vector-icons/Ionicons";
 import Button from "@/src/features/core/button";
@@ -72,6 +72,7 @@ export default function Auth() {
         source={require("../../assets/icon-transparent.png")}
         className="h-52 w-52"
       />
+      <Text className="text-neutral-50 text-2xl font-system my-4">Sign In</Text>
       <Button onPress={performOAuth}>
         <Icon name="logo-github" size={40} color="#fff" />
       </Button>
