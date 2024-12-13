@@ -1,3 +1,4 @@
+import { useSession } from "@/src/auth/session-context";
 import { createDraft } from "@/src/db/SupaLegend";
 import { useEditorStore } from "@/src/features/editor/state";
 import Note from "@/src/features/viewer/Note";
@@ -6,12 +7,13 @@ import { useEffect, useState } from "react";
 
 export default function NewChild() {
   const { id } = useLocalSearchParams();
+  const session = useSession();
   const [childId, setChildId] = useState<string | undefined>();
 
   const setActiveId = useEditorStore((state) => state.setActiveId);
 
   useEffect(() => {
-    const draftId = createDraft(id as string);
+    const draftId = createDraft(session?.user?.id, id as string);
     setChildId(draftId);
     setActiveId(draftId);
     return () => {

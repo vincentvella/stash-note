@@ -10,10 +10,19 @@ import { usePreventRemove } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Alert } from "react-native";
 import { useNavigation } from "expo-router";
+import { LargeSecureStore } from "../auth/secure-store";
 
-const supabase = createClient<Database>(
+export const supabase = createClient<Database>(
   process.env.EXPO_PUBLIC_SUPABASE_URL ?? "",
   process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "",
+  {
+    auth: {
+      storage: new LargeSecureStore(),
+      autoRefreshToken: true,
+      persistSession: true,
+      detectSessionInUrl: false,
+    },
+  },
 );
 
 // Provide a function to generate ids locally
@@ -52,12 +61,16 @@ export const notes$ = observable(
   }),
 );
 
-export function createDraft(parentId?: string) {
+export function createDraft(userId: string | undefined, parentId?: string) {
+  if (!userId) {
+    return undefined;
+  }
   const id = generateId();
   notes$[id].assign({
     id,
     draft: true,
     parent_id: parentId,
+    user_id: userId,
   });
   return id;
 }

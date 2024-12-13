@@ -3,14 +3,14 @@ require("dotenv").config();
 
 const getVariantInfo = () => {
   if (process.env.APP_VARIANT === "production") {
-    return ["StashNote", "com.vellapps.stashnote"];
+    return ["StashNote", "app.stashnote.prod"];
   }
 
   if (process.env.APP_VARIANT === "preview") {
-    return ["StashNote (Preview)", "com.vellapps.stashnote.preview"];
+    return ["StashNote (Preview)", "app.stashnote.preview"];
   }
 
-  return ["StashNote (Development)", "com.vellapps.stashnote.dev"];
+  return ["StashNote (Development)", "app.stashnote.dev"];
 };
 
 const [appName, bundleId] = getVariantInfo();
@@ -69,6 +69,7 @@ const config: ExpoConfig = {
   },
   plugins: [
     "expo-font",
+    "expo-secure-store",
     "expo-router",
     [
       "expo-screen-orientation",

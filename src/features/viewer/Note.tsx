@@ -10,7 +10,7 @@ import { observer } from "@legendapp/state/react";
 import Button from "../core/button";
 import Icon from "@expo/vector-icons/Ionicons";
 import { useEditorStore } from "../editor/state";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 type NoteProps = {
   id: string;

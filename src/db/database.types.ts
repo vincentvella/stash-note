@@ -43,6 +43,7 @@ export type Database = {
           text: string | null
           title: string | null
           updated_at: string | null
+          user_id: string | null
         }
         Insert: {
           created_at?: string | null
@@ -52,6 +53,7 @@ export type Database = {
           text?: string | null
           title?: string | null
           updated_at?: string | null
+          user_id?: string | null
         }
         Update: {
           created_at?: string | null
@@ -61,6 +63,7 @@ export type Database = {
           text?: string | null
           title?: string | null
           updated_at?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }

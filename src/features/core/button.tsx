@@ -30,9 +30,8 @@ interface LinkSpecificProps extends BaseButtonProps {
   onPress?: undefined;
 }
 
-interface WrapperButtonProps extends BaseButtonProps {
+interface WrapperButtonProps extends BaseButtonProps, PropsWithChildren {
   title?: undefined;
-  children: React.ReactNode;
 }
 
 interface TextButtonProps extends BaseButtonProps {

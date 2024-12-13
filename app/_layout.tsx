@@ -23,6 +23,7 @@ import { observer } from "@legendapp/state/react";
 import { NoteNormalizer } from "@/src/features/notes/NoteNormalizer";
 import { useReactNavigationDevTools } from "@dev-plugins/react-navigation";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SessionProvider } from "@/src/auth/session-context";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -30,6 +31,14 @@ function AddIcon({ tintColor }: HeaderButtonProps) {
   return (
     <Link href="/new">
       <Icon name="add" size={24} color={tintColor} />
+    </Link>
+  );
+}
+
+function ProfileIcon({ tintColor }: HeaderButtonProps) {
+  return (
+    <Link href="/account">
+      <Icon name="person-circle-outline" size={24} color={tintColor} />
     </Link>
   );
 }
@@ -112,60 +121,70 @@ const RootLayout = observer(() => {
   }
 
   return (
-    <GestureHandlerRootView>
-      <ThemeProvider value={theme}>
-        <NoteNormalizer />
-        <Stack>
-          <Stack.Screen
-            name="index"
-            getId={() => `index`}
-            options={{
-              headerTitle: "StashNote",
-              headerRight: AddIcon,
-            }}
-          />
-          <Stack.Screen
-            name="note/[id]"
-            getId={({ params }) => `note/${params?.id}`}
-            options={{
-              headerTitle: "",
-              headerRight: ViewOptions,
-              headerBackTitle: "Notes",
-            }}
-          />
-          <Stack.Screen
-            name="note/[id]/[child]"
-            getId={({ params }) => `note/${params?.id}/${params?.child}`}
-            options={{
-              headerTitle: "",
-              headerRight: ViewOptions,
-            }}
-          />
-          {/* Create New Notes */}
-          <Stack.Screen
-            name="new"
-            getId={() => `new`}
-            options={{
-              headerTitle: "New Note",
-              headerRight: (props) => <ViewOptions {...props} noEllipsis />,
-              gestureEnabled: false,
-              headerLeft: (props) => <CustomBackButton {...props} />,
-            }}
-          />
-          <Stack.Screen
-            name="note/[id]/edit/newChild"
-            getId={({ params }) => `note/${params?.id}/edit/newChild`}
-            options={{
-              headerTitle: "Edit Note",
-              headerRight: (props) => <ViewOptions {...props} noEllipsis />,
-              gestureEnabled: false,
-              headerLeft: (props) => <CustomBackButton {...props} />,
-            }}
-          />
-          <Stack.Screen name="+not-found" />
-        </Stack>
-      </ThemeProvider>
-    </GestureHandlerRootView>
+    <SessionProvider>
+      <GestureHandlerRootView>
+        <ThemeProvider value={theme}>
+          <NoteNormalizer />
+          <Stack>
+            <Stack.Screen
+              name="index"
+              getId={() => `index`}
+              options={{
+                headerTitle: "StashNote",
+                headerRight: AddIcon,
+                headerLeft: ProfileIcon,
+              }}
+            />
+            <Stack.Screen
+              name="account"
+              options={{
+                headerTitle: "Account",
+                headerBackTitle: "Notes",
+              }}
+            />
+            <Stack.Screen
+              name="note/[id]"
+              getId={({ params }) => `note/${params?.id}`}
+              options={{
+                headerTitle: "",
+                headerRight: ViewOptions,
+                headerBackTitle: "Notes",
+              }}
+            />
+            <Stack.Screen
+              name="note/[id]/[child]"
+              getId={({ params }) => `note/${params?.id}/${params?.child}`}
+              options={{
+                headerTitle: "",
+                headerRight: ViewOptions,
+              }}
+            />
+            {/* Create New Notes */}
+            <Stack.Screen
+              name="new"
+              getId={() => `new`}
+              options={{
+                headerTitle: "New Note",
+                headerRight: (props) => <ViewOptions {...props} noEllipsis />,
+                gestureEnabled: false,
+                headerLeft: (props) => <CustomBackButton {...props} />,
+              }}
+            />
+            <Stack.Screen
+              name="note/[id]/edit/newChild"
+              getId={({ params }) => `note/${params?.id}/edit/newChild`}
+              options={{
+                headerTitle: "Edit Note",
+                headerRight: (props) => <ViewOptions {...props} noEllipsis />,
+                gestureEnabled: false,
+                headerLeft: (props) => <CustomBackButton {...props} />,
+              }}
+            />
+            <Stack.Screen name="+not-found" />
+          </Stack>
+        </ThemeProvider>
+      </GestureHandlerRootView>
+    </SessionProvider>
   );
 });
 
