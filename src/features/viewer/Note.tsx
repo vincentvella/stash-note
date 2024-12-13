@@ -120,13 +120,15 @@ const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
           <TextInput
             ref={titleRef}
             onFocus={setEditingTitle}
-            className="text-neutral-50 text-2xl py-2"
+            className="text-neutral-50 text-2xl py-2 font-system"
             editable={!!id}
             onChangeText={setTitle}
             placeholder="Title"
           />
         ) : (
-          <Text className="text-neutral-50 text-2xl py-2">{note.title}</Text>
+          <Text className="text-neutral-50 text-2xl py-2 font-system">
+            {note.title}
+          </Text>
         )}
       </Pressable>
       <View className="flex-row bg-neutral-50 opacity-25 h-[1px]" />
@@ -135,7 +137,7 @@ const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
           href={`note/${id}/edit/newChild`}
           className="my-2 p-2 border border-neutral-50 rounded-full flex-row items-center"
         >
-          <Text className="text-neutral-50">Add Page</Text>
+          <Text className="text-neutral-50 font-system">Add Page</Text>
           <Icon name="add" size={20} color="#fafafa" />
         </Button>
       </ScrollView>
@@ -150,7 +152,7 @@ const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
           children.map((child) => (
             <View key={child.id}>
               <Link push href={`note/${id}/${child.id}`}>
-                <Text className="text-neutral-50 text-2xl py-2 underline">
+                <Text className="text-neutral-50 text-2xl py-2 underline font-system">
                   {child.title}
                 </Text>
               </Link>
@@ -161,7 +163,7 @@ const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
             <TextInput
               ref={textRef}
               onFocus={setEditingText}
-              className="text-neutral-50 flex-1"
+              className="text-neutral-50 flex-1 font-system"
               onChangeText={setText}
               multiline
               placeholder="Content"
@@ -178,7 +180,13 @@ const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
 
 const MarkdownViewer = ({ text }: { text: string | null }) => {
   if (!text) return null;
-  return <Markdown style={{ text: { color: "white" } }}>{text}</Markdown>;
+  return (
+    <Markdown
+      style={{ text: { color: "white", fontFamily: "SpaceMono-Regular" } }}
+    >
+      {text}
+    </Markdown>
+  );
 };
 
 Note.displayName = "Note";

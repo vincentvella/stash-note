@@ -20,7 +20,10 @@ const Note = ({ note }: { note: Tables<"notes"> }) => {
       className="p-4 border-b-neutral-50 border-b-[1px] h-16"
     >
       <View className="flex-1 flex-row justify-between items-center">
-        <Text numberOfLines={1} className="text-neutral-50 text-2xl">
+        <Text
+          numberOfLines={1}
+          className="text-neutral-50 text-2xl font-system"
+        >
           {note.title}
         </Text>
         <Icon

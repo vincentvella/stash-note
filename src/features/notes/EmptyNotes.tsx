@@ -11,9 +11,11 @@ export function EmptyNotes() {
       style={{ height: height - bottom - top }}
     >
       <View>
-        <Text className="text-neutral-50 mb-4">No notes, add a note</Text>
+        <Text className="text-neutral-50 mb-4 font-system">
+          No notes, add a note
+        </Text>
         <Button className="bg-primary p-4 rounded-xl" href="/new">
-          <Text className="text-neutral-50">Add Note</Text>
+          <Text className="text-neutral-50 font-system">Add Note</Text>
         </Button>
       </View>
     </View>

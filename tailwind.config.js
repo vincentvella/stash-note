@@ -6,6 +6,9 @@ module.exports = {
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
+      fontFamily: {
+        system: "SpaceMono-Regular",
+      },
       colors: {
         primary: "#4630eb",
       },

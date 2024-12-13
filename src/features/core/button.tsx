@@ -83,7 +83,7 @@ const Button: React.FC<ButtonProps> = (props) => {
                 <Text
                   aria-hidden
                   className={cn(
-                    "absolute top-[2px] left-[4px] text-center color-black",
+                    "absolute top-[2px] left-[4px] text-center color-black font-system",
                   )}
                 >
                   {title}
@@ -92,7 +92,7 @@ const Button: React.FC<ButtonProps> = (props) => {
               <Text
                 {...textProps}
                 className={cn(
-                  "text-center dark:text-gray-200",
+                  "text-center dark:text-gray-200 font-system",
                   textProps.className,
                 )}
               >
