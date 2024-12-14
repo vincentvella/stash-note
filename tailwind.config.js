@@ -7,7 +7,14 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
+        thin: "SpaceMono-Regular",
+        light: "SpaceMono-Regular",
+        regular: "SpaceMono-Regular",
         system: "SpaceMono-Regular",
+        medium: "SpaceMono-Regular",
+        bold: "SpaceMono-Bold",
+        semibold: "SpaceMono-Bold",
+        heavy: "SpaceMono-Bold",
       },
       colors: {
         primary: "#4630eb",

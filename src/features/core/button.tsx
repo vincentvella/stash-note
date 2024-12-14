@@ -2,8 +2,9 @@ import { cn } from "@/src/utilities/cn";
 import { useRouter } from "expo-router";
 import { cssInterop } from "nativewind";
 import { PropsWithChildren } from "react";
-import { ActivityIndicator, Text, TextProps } from "react-native";
+import { ActivityIndicator } from "react-native";
 import { PressableScale, NativePressableScaleProps } from "./pressable-scale";
+import { Text, TextProps } from "./text";
 
 const BaseButton = cssInterop(PressableScale, {
   className: "style",
@@ -15,7 +16,7 @@ interface BaseButtonProps
   > {
   loading?: boolean;
   disabled?: boolean;
-  textProps?: TextProps & { className?: string };
+  textProps?: TextProps;
   icon?: React.ReactElement;
   textDropShadow?: boolean;
 }

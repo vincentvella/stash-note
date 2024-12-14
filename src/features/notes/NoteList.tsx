@@ -1,36 +1,30 @@
 import { Tables } from "@/src/db/database.types";
 import Icon from "@expo/vector-icons/Ionicons";
 import { observer } from "@legendapp/state/react";
-import { FlatList, Text, TouchableOpacity, View } from "react-native";
+import { FlatList, TouchableOpacity, View } from "react-native";
 import { notes$ } from "@/src/db/SupaLegend";
-import { useTheme } from "@/src/hooks/theme/ThemeContext";
 import { useRouter } from "expo-router";
 import { EmptyNotes } from "./EmptyNotes";
+import { Text } from "@/src/features/core/text";
+import { useIconColor } from "@/src/hooks/theme/useIconColor";
 
 const Note = ({ note }: { note: Tables<"notes"> }) => {
   const { push } = useRouter();
   const handlePress = () => {
     push(`/note/${note.id}`);
   };
-  const { colorScheme } = useTheme();
+  const iconColor = useIconColor();
   return (
     <TouchableOpacity
       key={note.id}
       onPress={handlePress}
-      className="p-4 border-b-neutral-50 border-b-[1px] h-16"
+      className="p-4 border-b-neutral-600 dark:border-b-neutral-50 border-b-[1px] h-16"
     >
       <View className="flex-1 flex-row justify-between items-center">
-        <Text
-          numberOfLines={1}
-          className="text-neutral-50 text-2xl font-system"
-        >
+        <Text numberOfLines={1} className="text-2xl">
           {note.title}
         </Text>
-        <Icon
-          name="chevron-forward"
-          size={24}
-          color={colorScheme === "dark" ? "#fff" : "#000"}
-        />
+        <Icon name="chevron-forward" size={24} color={iconColor} />
       </View>
     </TouchableOpacity>
   );

@@ -1,13 +1,19 @@
-import { View, Text } from "react-native";
+import { View } from "react-native";
 import { supabase } from "@/src/db/SupaLegend";
 import Button from "@/src/features/core/button";
 import { useSession } from "@/src/auth/session-context";
 import { useRouter } from "expo-router";
 import { Image } from "@/src/features/core/image";
+import { Text } from "@/src/features/core/text";
 
 export default function Account() {
   const session = useSession();
   const router = useRouter();
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    router.dismissTo("/");
+  };
 
   if (!session) {
     return null;
@@ -22,19 +28,13 @@ export default function Account() {
         contentFit="cover"
         source={{ uri: user?.user_metadata?.avatar_url }}
       />
-      <Text className="text-neutral-50 text-2xl font-system mt-4">
-        {user?.user_metadata?.name}
-      </Text>
-      <Text className="text-neutral-50 text-2xl font-system mt-4">
-        {user?.user_metadata?.email}
-      </Text>
+      <Text className="text-2xl mt-4">{user?.user_metadata?.name}</Text>
+      <Text className="text-2xl mt-4">{user?.user_metadata?.email}</Text>
       <Button
         title="Sign Out"
-        className="m-4"
-        onPress={async () => {
-          await supabase.auth.signOut();
-          router.navigate("/");
-        }}
+        className="m-4 bg-primary p-4 rounded-xl min-w-56"
+        textProps={{ className: "font-bold text-xl", light: true }}
+        onPress={signOut}
       />
     </View>
   );

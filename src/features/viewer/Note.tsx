@@ -4,13 +4,15 @@ import {
   updateNoteField,
   useHandleCloseNote,
 } from "@/src/db/SupaLegend";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, TextInput, View } from "react-native";
 import Markdown from "react-native-markdown-display";
 import { observer } from "@legendapp/state/react";
 import Button from "../core/button";
 import Icon from "@expo/vector-icons/Ionicons";
 import { useEditorStore } from "../editor/state";
 import { useEffect, useRef } from "react";
+import { Text } from "@/src/features/core/text";
+import { useIconColor } from "@/src/hooks/theme/useIconColor";
 
 type NoteProps = {
   id: string;
@@ -112,6 +114,8 @@ const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
     }
   }
 
+  const iconColor = useIconColor();
+
   if (!note) return null;
   return (
     <View className="flex-1">
@@ -120,28 +124,26 @@ const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
           <TextInput
             ref={titleRef}
             onFocus={setEditingTitle}
-            className="text-neutral-50 text-2xl py-2 font-system"
+            className="text-neutral-800 dark:text-neutral-50 text-2xl py-2 font-system placeholder:text-neutral-400 p-1"
             editable={!!id}
             onChangeText={setTitle}
             placeholder="Title"
           />
         ) : (
-          <Text className="text-neutral-50 text-2xl py-2 font-system">
-            {note.title}
-          </Text>
+          <Text className="text-2xl py-2">{note.title}</Text>
         )}
       </Pressable>
-      <View className="flex-row bg-neutral-50 opacity-25 h-[1px]" />
+      <View className="flex-row bg-neutral-600 dark:bg-neutral-50 opacity-25 h-[1px]" />
       <ScrollView className="flex-0 flex-grow-0 flex-row" horizontal>
         <Button
           href={`note/${id}/edit/newChild`}
-          className="my-2 p-2 border border-neutral-50 rounded-full flex-row items-center"
+          className="my-2 p-2 border border-neutral-600 dark:border-neutral-50 rounded-full flex-row items-center"
         >
-          <Text className="text-neutral-50 font-system">Add Page</Text>
-          <Icon name="add" size={20} color="#fafafa" />
+          <Text>Add Page</Text>
+          <Icon name="add" size={20} color={iconColor} />
         </Button>
       </ScrollView>
-      <View className="flex-row bg-neutral-50 opacity-25 h-[1px]" />
+      <View className="flex-row bg-neutral-600 dark:bg-neutral-50 opacity-25 h-[1px]" />
       <ScrollView
         className="flex-1"
         onTouchStart={handleTouchStart}
@@ -152,9 +154,7 @@ const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
           children.map((child) => (
             <View key={child.id}>
               <Link push href={`note/${id}/${child.id}`}>
-                <Text className="text-neutral-50 text-2xl py-2 underline font-system">
-                  {child.title}
-                </Text>
+                <Text className="text-2xl py-2 underline">{child.title}</Text>
               </Link>
             </View>
           ))}
@@ -163,7 +163,7 @@ const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
             <TextInput
               ref={textRef}
               onFocus={setEditingText}
-              className="text-neutral-50 flex-1 font-system"
+              className="text-neutral-800 dark:text-neutral-50 flex-1 font-system placeholder:text-neutral-400 p-1"
               onChangeText={setText}
               multiline
               placeholder="Content"

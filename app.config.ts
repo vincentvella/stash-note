@@ -78,22 +78,22 @@ const config: ExpoConfig = {
       },
     ],
     [
-      "expo-build-properties",
+      "@react-native-google-signin/google-signin",
       {
-        android: {
-          // these values were tested with Expo SDK 48
-          compileSdkVersion: 33,
-          targetSdkVersion: 33,
-          minSdkVersion: 23,
-          buildToolsVersion: "33.0.0",
-          kotlinVersion: "1.6.20",
-        },
+        iosUrlScheme: process.env.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME,
       },
     ],
   ],
-  extra: {},
+  extra: {
+    eas: {
+      projectId: process.env.EXPO_PUBLIC_EXPO_PROJECT_ID,
+    },
+  },
   runtimeVersion: {
     policy: "appVersion",
+  },
+  updates: {
+    url: process.env.EXPO_PUBLIC_EXPO_UPDATES_URL,
   },
 };
 

@@ -1,4 +1,4 @@
-import { View, AppState, Text } from "react-native";
+import { View, AppState } from "react-native";
 import { supabase } from "@/src/db/SupaLegend";
 import Icon from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
@@ -7,6 +7,12 @@ import { makeRedirectUri } from "expo-auth-session";
 import * as QueryParams from "expo-auth-session/build/QueryParams";
 import * as WebBrowser from "expo-web-browser";
 import * as Linking from "expo-linking";
+import {
+  GoogleSignin,
+  statusCodes,
+} from "@react-native-google-signin/google-signin";
+import { Text } from "@/src/features/core/text";
+import { useIconColor } from "@/src/hooks/theme/useIconColor";
 
 WebBrowser.maybeCompleteAuthSession(); // required for web only
 const redirectTo = makeRedirectUri({ path: "/auth" });
@@ -27,9 +33,9 @@ const createSessionFromUrl = async (url: string) => {
   return data.session;
 };
 
-const performOAuth = async () => {
+const performOAuth = async (provider: "github" | "facebook" | "google") => {
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "github",
+    provider,
     options: {
       redirectTo,
       skipBrowserRedirect: true,
@@ -62,10 +68,47 @@ AppState.addEventListener("change", (state) => {
 });
 
 export default function Auth() {
+  GoogleSignin.configure({
+    scopes: [
+      "https://www.googleapis.com/auth/userinfo.email",
+      "https://www.googleapis.com/auth/userinfo.profile",
+    ],
+    webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+    iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+  });
   const url = Linking.useURL();
   if (url) {
     createSessionFromUrl(url);
   }
+
+  async function handleGoogleSignIn() {
+    try {
+      await GoogleSignin.hasPlayServices();
+      const userInfo = await GoogleSignin.signIn();
+      if (userInfo?.data?.idToken) {
+        const { data, error } = await supabase.auth.signInWithIdToken({
+          provider: "google",
+          token: userInfo.data.idToken,
+        });
+        console.log(error, data);
+      } else {
+        throw new Error("no ID token present!");
+      }
+    } catch (error: any) {
+      console.log(error);
+      if (error.code === statusCodes.SIGN_IN_CANCELLED) {
+        // user cancelled the login flow
+      } else if (error.code === statusCodes.IN_PROGRESS) {
+        // operation (e.g. sign in) is in progress already
+      } else if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+        // play services not available or outdated
+      } else {
+        // some other error happened
+      }
+    }
+  }
+
+  const iconColor = useIconColor();
 
   return (
     <View className="flex-1 items-center justify-center">
@@ -73,10 +116,18 @@ export default function Auth() {
         source={require("../../assets/icon-transparent.png")}
         className="h-52 w-52"
       />
-      <Text className="text-neutral-50 text-2xl font-system my-4">Sign In</Text>
-      <Button onPress={performOAuth}>
-        <Icon name="logo-github" size={40} color="#fff" />
-      </Button>
+      <Text className="text-2xl my-4">Sign In</Text>
+      <View className="flex-row items-center justify-center gap-4">
+        <Button onPress={() => performOAuth("github")}>
+          <Icon name="logo-github" size={40} color={iconColor} />
+        </Button>
+        <Button onPress={() => performOAuth("facebook")}>
+          <Icon name="logo-facebook" size={40} color={iconColor} />
+        </Button>
+        <Button onPress={handleGoogleSignIn}>
+          <Icon name="logo-google" size={40} color={iconColor} />
+        </Button>
+      </View>
     </View>
   );
 }

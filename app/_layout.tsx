@@ -15,7 +15,7 @@ import { ThemeProvider } from "@react-navigation/native";
 import { useReactNavigationTheme } from "@/src/hooks/theme/useReactNavigationTheme";
 import { ThemeContextProvider } from "@/src/hooks/theme/ThemeContext";
 import { HeaderButtonProps } from "@/src/types/navigation";
-import { ActivityIndicator } from "react-native";
+import { ActivityIndicator, Platform, View } from "react-native";
 import { useEditorStore } from "@/src/features/editor/state";
 import * as DropdownMenu from "zeego/dropdown-menu";
 import { deleteNote } from "@/src/db/SupaLegend";
@@ -23,19 +23,34 @@ import { observer } from "@legendapp/state/react";
 import { NoteNormalizer } from "@/src/features/notes/NoteNormalizer";
 import { useReactNavigationDevTools } from "@dev-plugins/react-navigation";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { SessionProvider } from "@/src/auth/session-context";
+import { SessionProvider, useMaybeSession } from "@/src/auth/session-context";
 
 SplashScreen.preventAutoHideAsync();
 
 function AddIcon({ tintColor }: HeaderButtonProps) {
+  const session = useMaybeSession();
+  if (!session) {
+    return null;
+  }
   return (
-    <Link href="/new">
-      <Icon name="add" size={24} color={tintColor} />
-    </Link>
+    <View className="flex-row items-center justify-center gap-4">
+      {Platform.OS === "android" && (
+        <Link href="/account">
+          <Icon name="person-circle-outline" size={24} color={tintColor} />
+        </Link>
+      )}
+      <Link href="/new">
+        <Icon name="add" size={24} color={tintColor} />
+      </Link>
+    </View>
   );
 }
 
 function ProfileIcon({ tintColor }: HeaderButtonProps) {
+  const session = useMaybeSession();
+  if (!session || Platform.OS === "android") {
+    return null;
+  }
   return (
     <Link href="/account">
       <Icon name="person-circle-outline" size={24} color={tintColor} />
@@ -107,7 +122,10 @@ const RootLayout = observer(() => {
   useReactNavigationDevTools(navigationRef);
 
   const [loaded] = useFonts({
-    SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
+    "SpaceMono-Bold": require("../assets/fonts/SpaceMono-Bold.ttf"),
+    "SpaceMono-BoldItalic": require("../assets/fonts/SpaceMono-BoldItalic.ttf"),
+    "SpaceMono-Italic": require("../assets/fonts/SpaceMono-Italic.ttf"),
+    "SpaceMono-Regular": require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
 
   useEffect(() => {

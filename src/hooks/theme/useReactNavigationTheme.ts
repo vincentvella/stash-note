@@ -5,7 +5,7 @@ import { useTheme } from "./ThemeContext";
 
 const navigationTheme = {
   light: {
-    primary: colors.white,
+    primary: colors.black,
     card: colors.white,
     text: colors.black,
     background: colors.neutral[100],
@@ -33,8 +33,9 @@ export function useReactNavigationTheme() {
         light: { fontFamily: "SpaceMono-Regular", fontWeight: "200" },
         regular: { fontFamily: "SpaceMono-Regular", fontWeight: "normal" },
         medium: { fontFamily: "SpaceMono-Regular", fontWeight: "500" },
-        bold: { fontFamily: "SpaceMono-Regular", fontWeight: "bold" },
-        heavy: { fontFamily: "SpaceMono-Regular", fontWeight: "800" },
+        bold: { fontFamily: "SpaceMono-Bold", fontWeight: "bold" },
+        semibold: { fontFamily: "SpaceMono-Bold", fontWeight: "600" },
+        heavy: { fontFamily: "SpaceMono-Bold", fontWeight: "800" },
       },
     };
   }, [colorScheme]);
