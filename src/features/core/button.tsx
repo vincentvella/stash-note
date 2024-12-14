@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { cssInterop } from "nativewind";
 import { PropsWithChildren } from "react";
 import { ActivityIndicator, Text, TextProps } from "react-native";
-import { PressableScale, NativePressableScaleProps } from "./PressableScale";
+import { PressableScale, NativePressableScaleProps } from "./pressable-scale";
 
 const BaseButton = cssInterop(PressableScale, {
   className: "style",

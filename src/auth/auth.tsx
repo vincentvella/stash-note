@@ -1,6 +1,7 @@
-import { View, AppState, Image, Text } from "react-native";
+import { View, AppState, Text } from "react-native";
 import { supabase } from "@/src/db/SupaLegend";
 import Icon from "@expo/vector-icons/Ionicons";
+import { Image } from "expo-image";
 import Button from "@/src/features/core/button";
 import { makeRedirectUri } from "expo-auth-session";
 import * as QueryParams from "expo-auth-session/build/QueryParams";
