@@ -33,7 +33,7 @@ export default function Account() {
       <Button
         title="Sign Out"
         className="m-4 bg-primary p-4 rounded-xl min-w-56"
-        textProps={{ className: "font-bold text-xl", light: true }}
+        textProps={{ className: "text-xl", light: true, bold: true }}
         onPress={signOut}
       />
     </View>

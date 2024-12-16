@@ -1,11 +1,9 @@
-import { Link } from "expo-router";
 import {
   notes$,
   updateNoteField,
   useHandleCloseNote,
 } from "@/src/db/SupaLegend";
-import { Pressable, ScrollView, TextInput, View } from "react-native";
-import Markdown from "react-native-markdown-display";
+import { Pressable, ScrollView, View } from "react-native";
 import { observer } from "@legendapp/state/react";
 import Button from "../core/button";
 import Icon from "@expo/vector-icons/Ionicons";
@@ -13,6 +11,8 @@ import { useEditorStore } from "../editor/state";
 import { useEffect, useRef } from "react";
 import { Text } from "@/src/features/core/text";
 import { useIconColor } from "@/src/hooks/theme/useIconColor";
+import { TextInput, TextInputType } from "../core/text-input";
+import { Editor } from "../editor/editor";
 
 type NoteProps = {
   id: string;
@@ -66,8 +66,8 @@ const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
 
   const setTitle = useEditField(id, "Title");
   const setText = useEditField(id, "Text");
-  const titleRef = useRef<TextInput>(null);
-  const textRef = useRef<TextInput>(null);
+  const titleRef = useRef<TextInputType>(null);
+  const textRef = useRef<TextInputType>(null);
 
   useEffect(() => {
     if (editingTitle === true) {
@@ -124,7 +124,6 @@ const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
           <TextInput
             ref={titleRef}
             onFocus={setEditingTitle}
-            className="text-neutral-800 dark:text-neutral-50 text-2xl py-2 font-system placeholder:text-neutral-400 p-1"
             editable={!!id}
             onChangeText={setTitle}
             placeholder="Title"
@@ -144,50 +143,10 @@ const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
         </Button>
       </ScrollView>
       <View className="flex-row bg-neutral-600 dark:bg-neutral-50 opacity-25 h-[1px]" />
-      <ScrollView
-        className="flex-1"
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-        onScroll={handleScroll}
-      >
-        {!preview &&
-          children.map((child) => (
-            <View key={child.id}>
-              <Link push href={`note/${id}/${child.id}`}>
-                <Text className="text-2xl py-2 underline">{child.title}</Text>
-              </Link>
-            </View>
-          ))}
-        <Pressable onPress={setEditingText}>
-          {editingText || isTextEmpty(note.text) ? (
-            <TextInput
-              ref={textRef}
-              onFocus={setEditingText}
-              className="text-neutral-800 dark:text-neutral-50 flex-1 font-system placeholder:text-neutral-400 p-1"
-              onChangeText={setText}
-              multiline
-              placeholder="Content"
-              editable={!!id}
-            />
-          ) : (
-            <MarkdownViewer text={note?.text} />
-          )}
-        </Pressable>
-      </ScrollView>
+      <Editor />
     </View>
   );
 });
-
-const MarkdownViewer = ({ text }: { text: string | null }) => {
-  if (!text) return null;
-  return (
-    <Markdown
-      style={{ text: { color: "white", fontFamily: "SpaceMono-Regular" } }}
-    >
-      {text}
-    </Markdown>
-  );
-};
 
 Note.displayName = "Note";
 

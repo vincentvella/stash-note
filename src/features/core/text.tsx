@@ -5,10 +5,13 @@ export interface TextProps extends RNTextProps {
   className?: string;
   light?: boolean;
   bold?: boolean;
+  italic?: boolean;
+  underline?: boolean | "single" | "thick" | "double";
+  strikethrough?: boolean;
 }
 
 export function Text(props: TextProps) {
-  const { light, bold, ...textProps } = props;
+  const { light, bold, italic, underline, strikethrough, ...textProps } = props;
   return (
     <RNText
       {...textProps}
@@ -16,6 +19,9 @@ export function Text(props: TextProps) {
         "text-neutral-800 dark:text-neutral-50 font-system",
         light && "text-neutral-50",
         bold && "font-bold",
+        italic && "font-italic",
+        underline && "underline",
+        strikethrough && "line-through",
         textProps.className,
       )}
     />

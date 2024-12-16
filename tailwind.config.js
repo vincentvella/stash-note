@@ -7,14 +7,15 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        thin: "SpaceMono-Regular",
-        light: "SpaceMono-Regular",
-        regular: "SpaceMono-Regular",
-        system: "SpaceMono-Regular",
-        medium: "SpaceMono-Regular",
-        bold: "SpaceMono-Bold",
-        semibold: "SpaceMono-Bold",
-        heavy: "SpaceMono-Bold",
+        hairline: ["SpaceMono-Regular", "100"],
+        extralight: ["SpaceMono-Regular", "200"],
+        light: ["SpaceMono-Regular", "300"],
+        regular: ["SpaceMono-Regular", "400"],
+        medium: ["SpaceMono-Regular", "500"],
+        semibold: ["SpaceMono-Regular", "600"],
+        bold: ["SpaceMono-Bold", "700"],
+        extrabold: ["SpaceMono-Bold", "800"],
+        black: ["SpaceMono-Bold", "900"],
       },
       colors: {
         primary: "#4630eb",
