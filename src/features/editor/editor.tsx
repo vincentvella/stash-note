@@ -2,7 +2,7 @@ import { useTheme } from "@/src/hooks/theme/ThemeContext";
 import { useRef, useState } from "react";
 import RichTextEditor from "./rich-text-editor";
 import { ToolbarRef } from "./plugins/toolbar-plugin";
-import { FloatingToolbar } from "./floating-toolbar";
+import { FloatingToolbar } from "./toolbar/floating-toolbar";
 import { LayoutRectangle, View } from "react-native";
 
 type EditorProps = {
