@@ -143,7 +143,7 @@ const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
         </Button>
       </ScrollView>
       <View className="flex-row bg-neutral-600 dark:bg-neutral-50 opacity-25 h-[1px]" />
-      <Editor />
+      <Editor setEditorState={setText} initialValue={note?.text ?? undefined} />
     </View>
   );
 });

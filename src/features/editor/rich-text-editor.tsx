@@ -3,22 +3,33 @@ import "./styles.css";
 import "../../../global.css";
 
 import { AutoFocusPlugin } from "@lexical/react/LexicalAutoFocusPlugin";
-import { LexicalComposer } from "@lexical/react/LexicalComposer";
+import {
+  InitialConfigType,
+  LexicalComposer,
+} from "@lexical/react/LexicalComposer";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
 import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
 import ExampleTheme from "./theme";
-import { $getRoot } from "lexical";
 import { cn } from "@/src/utilities/cn";
 import { ColorScheme } from "@/src/hooks/theme/types";
 import { forwardRef } from "react";
 import ToolbarPlugin, { ToolbarRef } from "./plugins/toolbar-plugin";
+import InitialValuePlugin from "./plugins/initial-value-plugin";
 
-const placeholder = "Enter some rich text...";
+const placeholder = "Enter some text...";
 
-const editorConfig = {
+type EditorProps = {
+  setEditorState: (state: string) => void;
+  colorScheme: ColorScheme;
+  initialValue?: string;
+  height: number;
+  width: number;
+};
+
+const editorConfig: InitialConfigType = {
   namespace: "React.js Demo",
   nodes: [],
   // Handling of errors during update
@@ -29,23 +40,12 @@ const editorConfig = {
   theme: ExampleTheme,
 };
 
-type EditorProps = {
-  setPlainText: React.Dispatch<React.SetStateAction<string>>;
-  setEditorState: React.Dispatch<React.SetStateAction<string | null>>;
-  colorScheme: ColorScheme;
-};
-
 export default forwardRef<ToolbarRef, EditorProps>(function Editor(
-  { setPlainText, setEditorState, colorScheme },
+  { setEditorState, colorScheme, initialValue, width, height },
   ref,
 ) {
   return (
-    <div
-      className={cn(colorScheme, "w-full")}
-      spellCheck={false}
-      autoCorrect="off"
-      aria-autocomplete="none"
-    >
+    <div className={cn(colorScheme, "w-full")} style={{ height, width }}>
       <LexicalComposer initialConfig={editorConfig}>
         <div>
           <ToolbarPlugin ref={ref} />
@@ -58,7 +58,7 @@ export default forwardRef<ToolbarRef, EditorProps>(function Editor(
                   aria-autocomplete="none"
                   spellCheck={false}
                   className={cn(
-                    "min-h-64 resize-none relative outline-none",
+                    "resize-none relative outline-none",
                     colorScheme === "dark"
                       ? "text-white caret-white"
                       : "text-black caret-black",
@@ -74,12 +74,7 @@ export default forwardRef<ToolbarRef, EditorProps>(function Editor(
               ErrorBoundary={LexicalErrorBoundary}
             />
             <OnChangePlugin
-              onChange={(editorState, editor, tags) => {
-                editorState.read(() => {
-                  const root = $getRoot();
-                  const textContent = root.getTextContent();
-                  setPlainText(textContent);
-                });
+              onChange={(editorState) => {
                 setEditorState(JSON.stringify(editorState.toJSON()));
               }}
               ignoreHistoryMergeTagChange
@@ -87,6 +82,7 @@ export default forwardRef<ToolbarRef, EditorProps>(function Editor(
             />
             <HistoryPlugin />
             <AutoFocusPlugin />
+            <InitialValuePlugin initialValue={initialValue} />
           </div>
         </div>
       </LexicalComposer>

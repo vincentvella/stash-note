@@ -22,7 +22,7 @@ export const FloatingToolbar = ({ editorRef }: FloatingToolbarProps) => {
   const { top } = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
-  const headerHeight = isLandscape ? 32 : 44;
+  const headerHeight = isLandscape ? 32 : 36;
   const keyboardVerticalOffset = headerHeight + top;
   return (
     <KeyboardAvoidingView
@@ -65,7 +65,7 @@ const ToolbarItem = ({
 
 const Toolbar = ({ editorRef }: ToolbarProps) => {
   return (
-    <ScrollView horizontal>
+    <ScrollView className="bg-neutral-900" horizontal>
       <ToolbarItem
         icon="format-bold"
         onPress={() => editorRef?.current?.bold()}
