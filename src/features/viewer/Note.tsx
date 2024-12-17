@@ -13,6 +13,7 @@ import { Text } from "@/src/features/core/text";
 import { useIconColor } from "@/src/hooks/theme/useIconColor";
 import { TextInput, TextInputType } from "../core/text-input";
 import { Editor } from "../editor/editor";
+import { Link } from "expo-router";
 
 type NoteProps = {
   id: string;
@@ -136,11 +137,20 @@ const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
       <ScrollView className="flex-0 flex-grow-0 flex-row" horizontal>
         <Button
           href={`note/${id}/edit/newChild`}
-          className="my-2 p-2 border border-neutral-600 dark:border-neutral-50 rounded-full flex-row items-center"
+          className="my-2 p-2 border border-neutral-600 dark:border-neutral-50 rounded-full flex-row items-center mr-2"
         >
           <Text>Add Page</Text>
           <Icon name="add" size={20} color={iconColor} />
         </Button>
+        {children.map((child) => (
+          <Button
+            key={child.id}
+            href={`note/${id}/${child.id}`}
+            className="my-2 p-2 border border-neutral-600 dark:border-neutral-50 rounded-full flex-row items-center mr-2"
+          >
+            <Text>{child.title}</Text>
+          </Button>
+        ))}
       </ScrollView>
       <View className="flex-row bg-neutral-600 dark:bg-neutral-50 opacity-25 h-[1px]" />
       <Editor setEditorState={setText} initialValue={note?.text ?? undefined} />
