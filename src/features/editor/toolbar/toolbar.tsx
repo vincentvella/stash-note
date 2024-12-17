@@ -25,6 +25,22 @@ export const Toolbar = ({ editorRef }: ToolbarProps) => {
         icon="format-strikethrough"
         onPress={() => editorRef?.current?.strikethrough()}
       />
+      <ToolbarItem
+        icon="format-align-left"
+        onPress={() => editorRef?.current?.alignLeft()}
+      />
+      <ToolbarItem
+        icon="format-align-center"
+        onPress={() => editorRef?.current?.alignCenter()}
+      />
+      <ToolbarItem
+        icon="format-align-right"
+        onPress={() => editorRef?.current?.alignRight()}
+      />
+      <ToolbarItem
+        icon="format-align-justify"
+        onPress={() => editorRef?.current?.justify()}
+      />
     </ScrollView>
   );
 };
