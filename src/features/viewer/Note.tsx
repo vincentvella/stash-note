@@ -13,11 +13,9 @@ import { Text } from "@/src/features/core/text";
 import { useIconColor } from "@/src/hooks/theme/useIconColor";
 import { TextInput, TextInputType } from "../core/text-input";
 import { Editor } from "../editor/editor";
-import { Link } from "expo-router";
 
 type NoteProps = {
   id: string;
-  preview?: boolean;
 };
 
 function lowercaseField(field: "Title" | "Text"): "title" | "text" {
@@ -50,16 +48,10 @@ function useEditField(id: string | undefined, field: "Title" | "Text") {
   return setValue;
 }
 
-function isTextEmpty(text: string | null | undefined) {
-  return text === null || text === undefined || text === "";
-}
-
-const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
-  const hasTappedWithoutScroll = useRef(false);
+const Note: React.FC<NoteProps> = observer(({ id }) => {
   const editingTitle = useEditorStore((state) => state.editingTitle);
-  const editingText = useEditorStore((state) => state.editingText);
   const setEditingTitle = useEditorStore((state) => state.setEditingTitle);
-  const setEditingText = useEditorStore((state) => state.setEditingText);
+  const onTitleBlur = useEditorStore((state) => state.onTitleBlur);
   const onLeaveEditor = useEditorStore((state) => state.onLeaveEditor);
   const notes = notes$?.get() ?? {};
   const note = notes[id as string];
@@ -68,25 +60,18 @@ const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
   const setTitle = useEditField(id, "Title");
   const setText = useEditField(id, "Text");
   const titleRef = useRef<TextInputType>(null);
-  const textRef = useRef<TextInputType>(null);
 
   useEffect(() => {
-    if (editingTitle === true) {
-      if (titleRef.current) {
-        titleRef.current?.setNativeProps({ text: note?.title });
-        titleRef.current?.focus();
-      }
+    if (titleRef.current) {
+      titleRef.current?.setNativeProps({ text: note?.title });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!editingTitle) {
+      titleRef.current?.blur();
     }
   }, [editingTitle]);
-
-  useEffect(() => {
-    if (editingText === true) {
-      if (textRef.current) {
-        textRef.current?.setNativeProps({ text: note?.text });
-        textRef.current?.focus();
-      }
-    }
-  }, [editingText]);
 
   useEffect(() => {
     return () => {
@@ -96,42 +81,21 @@ const Note: React.FC<NoteProps> = observer(({ id, preview = false }) => {
 
   useHandleCloseNote(id);
 
-  function handleScroll() {
-    if (hasTappedWithoutScroll.current) {
-      hasTappedWithoutScroll.current = false;
-      return;
-    }
-  }
-
-  function handleTouchStart() {
-    hasTappedWithoutScroll.current = true;
-  }
-
-  function handleTouchEnd() {
-    if (hasTappedWithoutScroll.current) {
-      hasTappedWithoutScroll.current = false;
-      setEditingText();
-      return;
-    }
-  }
-
   const iconColor = useIconColor();
 
   if (!note) return null;
   return (
     <View className="flex-1">
       <Pressable onPress={setEditingTitle}>
-        {editingTitle || isTextEmpty(note.title) ? (
-          <TextInput
-            ref={titleRef}
-            onFocus={setEditingTitle}
-            editable={!!id}
-            onChangeText={setTitle}
-            placeholder="Title"
-          />
-        ) : (
-          <Text className="text-2xl py-2">{note.title}</Text>
-        )}
+        <TextInput
+          className="py-2"
+          ref={titleRef}
+          onFocus={setEditingTitle}
+          onBlur={onTitleBlur}
+          editable={!!id}
+          onChangeText={setTitle}
+          placeholder="Title"
+        />
       </Pressable>
       <View className="flex-row bg-neutral-600 dark:bg-neutral-50 opacity-25 h-[1px]" />
       <ScrollView className="flex-0 flex-grow-0 flex-row" horizontal>

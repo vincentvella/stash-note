@@ -4,6 +4,7 @@ import RichTextEditor from "./rich-text-editor";
 import { ToolbarRef } from "./plugins/toolbar-plugin";
 import { FloatingToolbar } from "./toolbar/floating-toolbar";
 import { LayoutRectangle, View } from "react-native";
+import { EditorState, useToolbarState } from "./store";
 
 type EditorProps = {
   setEditorState: (state: string) => void;
@@ -11,9 +12,14 @@ type EditorProps = {
 };
 
 export function Editor({ setEditorState, initialValue }: EditorProps) {
+  const initialValueRef = useRef<string | undefined>(initialValue);
   const ref = useRef<ToolbarRef>(null);
   const { colorScheme } = useTheme();
   const [layout, setLayout] = useState<LayoutRectangle>();
+  const syncAll = useToolbarState((state) => state.syncAll);
+  function sync(state: Omit<EditorState, "set">) {
+    syncAll(state);
+  }
   return (
     <>
       <View
@@ -23,8 +29,9 @@ export function Editor({ setEditorState, initialValue }: EditorProps) {
         {layout && (
           <RichTextEditor
             ref={ref}
+            sync={sync}
             colorScheme={colorScheme}
-            initialValue={initialValue}
+            initialValue={initialValueRef.current}
             setEditorState={setEditorState}
             width={layout.width}
             height={layout.height}

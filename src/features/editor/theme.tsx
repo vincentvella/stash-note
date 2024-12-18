@@ -5,7 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  *
  */
-export default {
+import { EditorThemeClasses } from "lexical";
+import "./styles.css";
+
+const theme: EditorThemeClasses = {
   code: "editor-code",
   heading: {
     h1: "editor-heading-h1",
@@ -17,12 +20,23 @@ export default {
   image: "editor-image",
   link: "editor-link",
   list: {
-    listitem: "editor-listitem",
+    listitem: "ml-8 my-2",
     nested: {
-      listitem: "editor-nested-listitem",
+      listitem: "list-none",
     },
-    ol: "editor-list-ol",
-    ul: "editor-list-ul",
+    ol: "list-decimal",
+    ulDepth: [
+      "list-disc",
+      "list-circle",
+      "list-disc",
+      "list-circle",
+      "list-disc",
+      "list-circle",
+      "list-disc",
+      "list-circle",
+      "list-disc",
+      "list-circle",
+    ],
   },
   ltr: "ltr",
   paragraph: "editor-paragraph",
@@ -40,3 +54,5 @@ export default {
     underlineStrikethrough: "editor-text-underlineStrikethrough",
   },
 };
+
+export default theme;

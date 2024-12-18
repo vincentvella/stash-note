@@ -7,10 +7,9 @@ interface EditorState {
   setActiveParentId: (id: string | undefined) => void;
   editingTitle: boolean;
   setEditingTitle: () => void;
+  onTitleBlur: () => void;
   syncingTitle: boolean;
   setSyncingTitle: (syncing: boolean) => void;
-  editingText: boolean;
-  setEditingText: () => void;
   syncingText: boolean;
   setSyncingText: (syncing: boolean) => void;
   isEditing: () => boolean;
@@ -23,13 +22,12 @@ export const useEditorStore = create<EditorState>()((set, get) => ({
   activeParentId: undefined,
   setActiveParentId: (id: string | undefined) => set({ activeParentId: id }),
   editingTitle: false,
-  setEditingTitle: () => set({ editingTitle: true, editingText: false }),
+  setEditingTitle: () => set({ editingTitle: true }),
+  onTitleBlur: () => set({ editingTitle: false }),
   syncingTitle: false,
   setSyncingTitle: (syncing) => set({ syncingTitle: syncing }),
-  editingText: false,
-  setEditingText: () => set({ editingText: true, editingTitle: false }),
   syncingText: false,
   setSyncingText: (syncing) => set({ syncingText: syncing }),
-  isEditing: () => get().editingTitle || get().editingText,
-  onLeaveEditor: () => set({ editingTitle: false, editingText: false }),
+  isEditing: () => get().editingTitle,
+  onLeaveEditor: () => set({ editingTitle: false }),
 }));

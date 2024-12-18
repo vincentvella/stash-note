@@ -1,0 +1,92 @@
+import { create } from "zustand";
+import { ElementFormatType } from "lexical";
+
+export const MIN_ALLOWED_FONT_SIZE = 8;
+export const MAX_ALLOWED_FONT_SIZE = 72;
+export const DEFAULT_FONT_SIZE = 15;
+
+const rootTypeToRootName = {
+  root: "Root",
+  table: "Table",
+};
+
+export const blockTypeToBlockName = {
+  bullet: "Bulleted List",
+  check: "Check List",
+  code: "Code Block",
+  h1: "Heading 1",
+  h2: "Heading 2",
+  h3: "Heading 3",
+  h4: "Heading 4",
+  h5: "Heading 5",
+  h6: "Heading 6",
+  number: "Numbered List",
+  paragraph: "Normal",
+  quote: "Quote",
+};
+
+type SetterFunction = <T extends keyof EditorState>(
+  key: T,
+  value: EditorState[T],
+) => void;
+type SyncFunction = (state: Omit<EditorState, "set" | "syncAll">) => void;
+
+export interface EditorState {
+  isBold: boolean;
+  isCode: boolean;
+  isImageCaption: boolean;
+  isItalic: boolean;
+  isLink: boolean;
+  isRTL: boolean;
+  isStrikethrough: boolean;
+  isSubscript: boolean;
+  isSuperscript: boolean;
+  isUnderline: boolean;
+  isLowercase: boolean;
+  isUppercase: boolean;
+  isCapitalize: boolean;
+  rootType: "root" | "table";
+  blockType: keyof typeof blockTypeToBlockName;
+  canRedo: boolean;
+  canUndo: boolean;
+  codeLanguage: string;
+  elementFormat: ElementFormatType;
+  fontColor: string;
+  fontFamily: string;
+  fontSize: string;
+  fontSizeInputValue: string;
+  bgColor: string;
+  set: SetterFunction;
+  syncAll: SyncFunction;
+}
+
+export const useToolbarState = create<EditorState>()((set) => ({
+  bgColor: "#fff",
+  blockType: "paragraph" as keyof typeof blockTypeToBlockName,
+  canRedo: false,
+  canUndo: false,
+  codeLanguage: "",
+  elementFormat: "left" as ElementFormatType,
+  fontColor: "#000",
+  fontFamily: "Arial",
+  // Current font size in px
+  fontSize: `${DEFAULT_FONT_SIZE}px`,
+  // Font size input value - for controlled input
+  fontSizeInputValue: `${DEFAULT_FONT_SIZE}`,
+  isBold: false,
+  isCode: false,
+  isImageCaption: false,
+  isItalic: false,
+  isLink: false,
+  isRTL: false,
+  isStrikethrough: false,
+  isSubscript: false,
+  isSuperscript: false,
+  isUnderline: false,
+  isLowercase: false,
+  isUppercase: false,
+  isCapitalize: false,
+  rootType: "root" as keyof typeof rootTypeToRootName,
+  set: (key, value) => set({ [key]: value }),
+  syncAll: (state) => set(state),
+}));

@@ -5,6 +5,14 @@ module.exports = {
   content: ["./app/**/*.{js,jsx,ts,tsx}", "./src/**/*.{js,jsx,ts,tsx}"],
   presets: [require("nativewind/preset")],
   theme: {
+    listStyleType: {
+      none: "none",
+      disc: "disc",
+      circle: "circle",
+      decimal: "decimal",
+      square: "square",
+      roman: "upper-roman",
+    },
     extend: {
       fontFamily: {
         hairline: ["SpaceMono-Regular", "100"],
