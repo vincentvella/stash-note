@@ -1,16 +1,10 @@
 import { useIconColor } from "@/src/hooks/theme/useIconColor";
 import Icon from "@expo/vector-icons/MaterialIcons";
-import { ComponentProps, useState } from "react";
+import { ComponentProps } from "react";
 import Button from "../../core/button";
 import { View } from "react-native";
 import { cn } from "@/src/utilities/cn";
 import { EditorState, useToolbarState } from "../store";
-
-type ExtractState<S> = S extends {
-  getState: () => infer T;
-}
-  ? T
-  : never;
 
 type ToolbarItemProps = {
   icon: ComponentProps<typeof Icon>["name"];
