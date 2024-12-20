@@ -124,7 +124,7 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
       indent: () => editor.dispatchCommand(INDENT_CONTENT_COMMAND, undefined),
       outdent: () => editor.dispatchCommand(OUTDENT_CONTENT_COMMAND, undefined),
     }),
-    [],
+    [blockType],
   );
   const $updateToolbar = useCallback(() => {
     const selection = $getSelection();
