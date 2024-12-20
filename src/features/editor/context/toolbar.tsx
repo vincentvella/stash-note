@@ -1,8 +1,9 @@
 import React, { PropsWithChildren, useEffect } from "react";
-import { EditorState, useToolbarState } from "../store";
+import { EditorState, useToolbarState } from "../useToolbarState";
+import { NonFunctionProperties } from "../toolbar/types";
 
 type ToolbarContextProps = PropsWithChildren<{
-  sync: (state: Omit<EditorState, "set">) => void;
+  sync: (state: NonFunctionProperties<EditorState>) => void;
 }>;
 
 export const ToolbarContext = ({ children, sync }: ToolbarContextProps) => {
@@ -22,7 +23,7 @@ export const ToolbarContext = ({ children, sync }: ToolbarContextProps) => {
 };
 
 function ToolbarSync({ sync }: Pick<ToolbarContextProps, "sync">) {
-  const { set, ...state } = useToolbarState((state) => state);
+  const { set, syncAll, reset, ...state } = useToolbarState((state) => state);
   useEffect(() => {
     if (sync) {
       sync(state);

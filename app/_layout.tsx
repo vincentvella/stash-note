@@ -16,7 +16,7 @@ import { useReactNavigationTheme } from "@/src/hooks/theme/useReactNavigationThe
 import { ThemeContextProvider } from "@/src/hooks/theme/ThemeContext";
 import { HeaderButtonProps } from "@/src/types/navigation";
 import { ActivityIndicator, Platform, View } from "react-native";
-import { useEditorStore } from "@/src/features/editor/state";
+import { useEditorStore } from "@/src/features/editor/useEditorStore";
 import * as DropdownMenu from "zeego/dropdown-menu";
 import { deleteNote } from "@/src/db/SupaLegend";
 import { observer } from "@legendapp/state/react";

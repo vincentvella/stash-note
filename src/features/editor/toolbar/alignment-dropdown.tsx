@@ -1,18 +1,15 @@
-import Icon from "@expo/vector-icons/MaterialIcons";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { View } from "react-native";
-import Button from "../../core/button";
-import { useIconColor } from "@/src/hooks/theme/useIconColor";
-import { EditorState, useToolbarState } from "../store";
+import { EditorState, useToolbarState } from "../useToolbarState";
 import { ToolbarRef } from "../plugins/toolbar-plugin";
 import { runOnJS } from "react-native-reanimated";
 import { useKeyboardHandler } from "react-native-keyboard-controller";
 import { useState } from "react";
+import { ToolbarIcon } from "./toolbar-item";
 
 function getCurrentAlignment(state: EditorState["elementFormat"]) {
   switch (state) {
@@ -35,7 +32,6 @@ type AlignmentDropdownProps = {
 
 export function AlignmentDropdown({ editorRef }: AlignmentDropdownProps) {
   function handlePress() {}
-  const iconColor = useIconColor();
   const currentFormat = useToolbarState((state) => state.elementFormat);
   const icon = getCurrentAlignment(currentFormat);
 
@@ -59,44 +55,26 @@ export function AlignmentDropdown({ editorRef }: AlignmentDropdownProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>
-        <View className="p-2 m-1 rounded-lg">
-          <Button
-            icon={<Icon name={icon} size={24} color={iconColor} />}
-            onPress={handlePress}
-          />
-        </View>
+        <ToolbarIcon icon={icon} handlePress={handlePress} />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         insets={{ bottom: height + 52 }}
         className="bg-neutral-900 -ml-1"
       >
         <DropdownMenuItem key="1">
-          <View className="p-2 m-1 rounded-lg">
-            <Button
-              icon={<Icon name={bottomIcon} size={24} color={iconColor} />}
-              onPress={handleBottomIconPress}
-            />
-          </View>
+          <ToolbarIcon icon={bottomIcon} handlePress={handleBottomIconPress} />
         </DropdownMenuItem>
         <DropdownMenuItem key="2">
-          <View className="p-2 m-1 rounded-lg">
-            <Button
-              icon={
-                <Icon name="format-align-right" size={24} color={iconColor} />
-              }
-              onPress={() => editorRef?.current?.alignRight()}
-            />
-          </View>
+          <ToolbarIcon
+            icon="format-align-right"
+            handlePress={() => editorRef?.current?.alignRight()}
+          />
         </DropdownMenuItem>
         <DropdownMenuItem key="3">
-          <View className="p-2 m-1 rounded-lg">
-            <Button
-              icon={
-                <Icon name="format-align-justify" size={24} color={iconColor} />
-              }
-              onPress={() => editorRef?.current?.justify()}
-            />
-          </View>
+          <ToolbarIcon
+            icon="format-align-justify"
+            handlePress={() => editorRef?.current?.justify()}
+          />
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

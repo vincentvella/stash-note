@@ -1,31 +1,32 @@
-import {
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  useWindowDimensions,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
 import { ToolbarRef } from "../plugins/toolbar-plugin";
 import { Toolbar } from "./toolbar";
+import { useKeyboardVerticalOffset } from "./useKeyboardVerticalOffset";
+import { FormattingToolbar } from "./formatting-toolbar";
 
 type FloatingToolbarProps = {
   editorRef: React.RefObject<ToolbarRef>;
 };
 
 export const FloatingToolbar = ({ editorRef }: FloatingToolbarProps) => {
-  const { top } = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
-  const isLandscape = width > height;
-  const headerHeight = isLandscape ? 32 : 36;
-  const keyboardVerticalOffset = headerHeight + top;
+  const keyboardVerticalOffset = useKeyboardVerticalOffset();
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={exampleStyles.keyboardAvoidingView}
-      keyboardVerticalOffset={keyboardVerticalOffset}
-    >
-      <Toolbar editorRef={editorRef} />
-    </KeyboardAvoidingView>
+    <>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={exampleStyles.keyboardAvoidingView}
+        keyboardVerticalOffset={keyboardVerticalOffset}
+      >
+        <Toolbar editorRef={editorRef} />
+      </KeyboardAvoidingView>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={exampleStyles.keyboardAvoidingView}
+        keyboardVerticalOffset={keyboardVerticalOffset}
+      >
+        <FormattingToolbar editorRef={editorRef} />
+      </KeyboardAvoidingView>
+    </>
   );
 };
 

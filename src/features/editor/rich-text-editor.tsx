@@ -28,7 +28,8 @@ import { ClearEditorPlugin } from "@lexical/react/LexicalClearEditorPlugin";
 import { ClickableLinkPlugin } from "@lexical/react/LexicalClickableLinkPlugin";
 import theme from "./theme";
 import { nodes } from "./nodes";
-import { EditorState } from "./store";
+import { EditorState } from "./useToolbarState";
+import { NonFunctionProperties } from "./toolbar/types";
 
 const placeholder = "Enter some text...";
 
@@ -38,7 +39,7 @@ type EditorProps = {
   initialValue?: string;
   height: number;
   width: number;
-  sync: (state: Omit<EditorState, "set">) => void;
+  sync: (state: NonFunctionProperties<EditorState>) => void;
 };
 
 const editorConfig: InitialConfigType = {

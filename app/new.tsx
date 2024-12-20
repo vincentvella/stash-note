@@ -1,6 +1,6 @@
 import { useSession } from "@/src/auth/session-context";
 import { createDraft } from "@/src/db/SupaLegend";
-import { useEditorStore } from "@/src/features/editor/state";
+import { useEditorStore } from "@/src/features/editor/useEditorStore";
 import Note from "@/src/features/viewer/Note";
 import { useEffect, useState } from "react";
 

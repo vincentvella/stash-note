@@ -4,7 +4,7 @@ import { ComponentProps } from "react";
 import Button from "../../core/button";
 import { View } from "react-native";
 import { cn } from "@/src/utilities/cn";
-import { EditorState, useToolbarState } from "../store";
+import { EditorState, useToolbarState } from "../useToolbarState";
 
 type ToolbarItemProps = {
   icon: ComponentProps<typeof Icon>["name"];
@@ -29,6 +29,22 @@ export const ToolbarItem = ({
   function handlePress() {
     onPress();
   }
+  return (
+    <ToolbarIcon icon={icon} handlePress={handlePress} isActive={!!isActive} />
+  );
+};
+
+type ToolbarIconProps = {
+  icon: ComponentProps<typeof Icon>["name"];
+  handlePress: () => void;
+  isActive?: boolean;
+};
+
+export function ToolbarIcon({
+  icon,
+  handlePress,
+  isActive = false,
+}: ToolbarIconProps) {
   const iconColor = useIconColor();
   return (
     <View className={cn("p-2 m-1 rounded-lg", isActive && "bg-neutral-500")}>
@@ -38,4 +54,4 @@ export const ToolbarItem = ({
       />
     </View>
   );
-};
+}

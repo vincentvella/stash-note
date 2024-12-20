@@ -4,7 +4,7 @@ import RichTextEditor from "./rich-text-editor";
 import { ToolbarRef } from "./plugins/toolbar-plugin";
 import { FloatingToolbar } from "./toolbar/floating-toolbar";
 import { LayoutRectangle, View } from "react-native";
-import { EditorState, useToolbarState } from "./store";
+import { EditorState, useToolbarState } from "./useToolbarState";
 
 type EditorProps = {
   setEditorState: (state: string) => void;

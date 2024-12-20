@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { ElementFormatType } from "lexical";
+import { NonFunctionProperties } from "./toolbar/types";
 
 export const MIN_ALLOWED_FONT_SIZE = 8;
 export const MAX_ALLOWED_FONT_SIZE = 72;
@@ -29,7 +30,7 @@ type SetterFunction = <T extends keyof EditorState>(
   key: T,
   value: EditorState[T],
 ) => void;
-type SyncFunction = (state: Omit<EditorState, "set" | "syncAll">) => void;
+type SyncFunction = (state: NonFunctionProperties<EditorState>) => void;
 
 export interface EditorState {
   isBold: boolean;
@@ -58,15 +59,16 @@ export interface EditorState {
   bgColor: string;
   set: SetterFunction;
   syncAll: SyncFunction;
+  reset: () => void;
 }
 
-export const useToolbarState = create<EditorState>()((set) => ({
+const INITIAL_TOOLBAR_STATE: NonFunctionProperties<EditorState> = {
   bgColor: "#fff",
-  blockType: "paragraph" as keyof typeof blockTypeToBlockName,
+  blockType: "paragraph",
   canRedo: false,
   canUndo: false,
   codeLanguage: "",
-  elementFormat: "left" as ElementFormatType,
+  elementFormat: "left",
   fontColor: "#000",
   fontFamily: "Arial",
   // Current font size in px
@@ -86,7 +88,12 @@ export const useToolbarState = create<EditorState>()((set) => ({
   isLowercase: false,
   isUppercase: false,
   isCapitalize: false,
-  rootType: "root" as keyof typeof rootTypeToRootName,
+  rootType: "root",
+};
+
+export const useToolbarState = create<EditorState>()((set) => ({
+  ...INITIAL_TOOLBAR_STATE,
   set: (key, value) => set({ [key]: value }),
   syncAll: (state) => set(state),
+  reset: () => set(INITIAL_TOOLBAR_STATE),
 }));

@@ -56,7 +56,7 @@ import { forwardRef, useCallback, useEffect, useState } from "react";
 import { DOMImperativeFactory, useDOMImperativeHandle } from "expo/dom";
 import { getSelectedNode } from "../utils/getSelectedNode";
 import { formatBulletList } from "../toolbar/utils";
-import { blockTypeToBlockName, useToolbarState } from "../store";
+import { blockTypeToBlockName, useToolbarState } from "../useToolbarState";
 
 // export interface ImagePayload {
 //   altText: string;

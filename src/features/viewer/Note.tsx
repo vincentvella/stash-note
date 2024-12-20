@@ -7,12 +7,14 @@ import { Pressable, ScrollView, View } from "react-native";
 import { observer } from "@legendapp/state/react";
 import Button from "../core/button";
 import Icon from "@expo/vector-icons/Ionicons";
-import { useEditorStore } from "../editor/state";
+import { useEditorStore } from "../editor/useEditorStore";
 import { useEffect, useRef } from "react";
 import { Text } from "@/src/features/core/text";
 import { useIconColor } from "@/src/hooks/theme/useIconColor";
 import { TextInput, TextInputType } from "../core/text-input";
 import { Editor } from "../editor/editor";
+import { useToolbarState } from "../editor/useToolbarState";
+import { useExternalEditorStore } from "../editor/useExternalEditorStore";
 
 type NoteProps = {
   id: string;
@@ -53,6 +55,10 @@ const Note: React.FC<NoteProps> = observer(({ id }) => {
   const setEditingTitle = useEditorStore((state) => state.setEditingTitle);
   const onTitleBlur = useEditorStore((state) => state.onTitleBlur);
   const onLeaveEditor = useEditorStore((state) => state.onLeaveEditor);
+  const reset = useToolbarState((state) => state.reset);
+  const resetExternalEditorState = useExternalEditorStore(
+    (state) => state.resetExternalEditorState,
+  );
   const notes = notes$?.get() ?? {};
   const note = notes[id as string];
   const children = Object.values(notes).filter((note) => note.parent_id === id);
@@ -76,6 +82,8 @@ const Note: React.FC<NoteProps> = observer(({ id }) => {
   useEffect(() => {
     return () => {
       onLeaveEditor();
+      reset();
+      resetExternalEditorState();
     };
   }, []);
 
