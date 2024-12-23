@@ -5,6 +5,7 @@ import { ToolbarRef } from "./plugins/toolbar-plugin";
 import { FloatingToolbar } from "./toolbar/floating-toolbar";
 import { LayoutRectangle, View } from "react-native";
 import { EditorState, useToolbarState } from "./useToolbarState";
+import { NonFunctionProperties } from "./toolbar/types";
 
 type EditorProps = {
   setEditorState: (state: string) => void;
@@ -17,7 +18,7 @@ export function Editor({ setEditorState, initialValue }: EditorProps) {
   const { colorScheme } = useTheme();
   const [layout, setLayout] = useState<LayoutRectangle>();
   const syncAll = useToolbarState((state) => state.syncAll);
-  function sync(state: Omit<EditorState, "set">) {
+  function sync(state: NonFunctionProperties<EditorState>) {
     syncAll(state);
   }
   return (

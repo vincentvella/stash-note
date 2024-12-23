@@ -57,6 +57,12 @@ export interface EditorState {
   fontSize: string;
   fontSizeInputValue: string;
   bgColor: string;
+  isH1: boolean;
+  isH2: boolean;
+  isH3: boolean;
+  isH4: boolean;
+  isH5: boolean;
+  isH6: boolean;
   set: SetterFunction;
   syncAll: SyncFunction;
   reset: () => void;
@@ -88,6 +94,12 @@ const INITIAL_TOOLBAR_STATE: NonFunctionProperties<EditorState> = {
   isLowercase: false,
   isUppercase: false,
   isCapitalize: false,
+  isH1: false,
+  isH2: false,
+  isH3: false,
+  isH4: false,
+  isH5: false,
+  isH6: false,
   rootType: "root",
 };
 

@@ -3,6 +3,7 @@ import { ToolbarRef } from "../plugins/toolbar-plugin";
 import { Toolbar } from "./toolbar";
 import { useKeyboardVerticalOffset } from "./useKeyboardVerticalOffset";
 import { FormattingToolbar } from "./formatting-toolbar";
+import { CommandPopup } from "./command-popup";
 
 type FloatingToolbarProps = {
   editorRef: React.RefObject<ToolbarRef>;
@@ -26,6 +27,13 @@ export const FloatingToolbar = ({ editorRef }: FloatingToolbarProps) => {
       >
         <FormattingToolbar editorRef={editorRef} />
       </KeyboardAvoidingView>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={exampleStyles.keyboardAvoidingView}
+        keyboardVerticalOffset={keyboardVerticalOffset}
+      >
+        <CommandPopup editorRef={editorRef} />
+      </KeyboardAvoidingView>
     </>
   );
 };
@@ -35,5 +43,10 @@ const exampleStyles = StyleSheet.create({
     position: "absolute",
     width: "100%",
     bottom: 0,
+  },
+  keyboardAvoidingMenu: {
+    position: "absolute",
+    width: "100%",
+    top: 0,
   },
 });

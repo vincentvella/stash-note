@@ -38,16 +38,24 @@ type ToolbarIconProps = {
   icon: ComponentProps<typeof Icon>["name"];
   handlePress: () => void;
   isActive?: boolean;
+  className?: string;
 };
 
 export function ToolbarIcon({
   icon,
   handlePress,
   isActive = false,
+  className = "",
 }: ToolbarIconProps) {
   const iconColor = useIconColor();
   return (
-    <View className={cn("p-2 m-1 rounded-lg", isActive && "bg-neutral-500")}>
+    <View
+      className={cn(
+        "p-2 m-1 rounded-lg",
+        isActive && "bg-neutral-500",
+        className,
+      )}
+    >
       <Button
         icon={<Icon name={icon} size={24} color={iconColor} />}
         onPress={handlePress}

@@ -19,14 +19,11 @@ import {
   FORMAT_ELEMENT_COMMAND,
   FORMAT_TEXT_COMMAND,
   INDENT_CONTENT_COMMAND,
-  LexicalCommand,
-  LexicalEditor,
   NodeKey,
   OUTDENT_CONTENT_COMMAND,
   REDO_COMMAND,
   SELECTION_CHANGE_COMMAND,
   UNDO_COMMAND,
-  createCommand,
 } from "lexical";
 import {
   $getSelectionStyleValueForProperty,
@@ -43,38 +40,19 @@ import {
   $isLinkNode,
   // TOGGLE_LINK_COMMAND
 } from "@lexical/link";
-import { $isListNode, ListNode } from "@lexical/list";
+import { $isListNode, ListNode, ListType } from "@lexical/list";
 import { $isHeadingNode } from "@lexical/rich-text";
 import {
   $findMatchingParent,
   $getNearestNodeOfType,
-  // $isEditorIsNestedEditor,
   mergeRegister,
 } from "@lexical/utils";
 import { $isTableNode, $isTableSelection } from "@lexical/table";
 import { forwardRef, useCallback, useEffect, useState } from "react";
 import { DOMImperativeFactory, useDOMImperativeHandle } from "expo/dom";
 import { getSelectedNode } from "../utils/getSelectedNode";
-import { formatBulletList } from "../toolbar/utils";
+import { formatBulletList, formatHeading } from "../toolbar/utils";
 import { blockTypeToBlockName, useToolbarState } from "../useToolbarState";
-
-// export interface ImagePayload {
-//   altText: string;
-//   caption?: LexicalEditor;
-//   height?: number;
-//   key?: NodeKey;
-//   maxWidth?: number;
-//   showCaption?: boolean;
-//   src: string;
-//   width?: number;
-//   captionsEnabled?: boolean;
-// }
-
-// type InsertImagePayload = Readonly<ImagePayload>;
-
-// const INSERT_IMAGE_COMMAND: LexicalCommand<InsertImagePayload> = createCommand(
-//   "INSERT_IMAGE_COMMAND",
-// );
 
 export interface ToolbarRef extends DOMImperativeFactory {
   undo: () => void;
@@ -123,11 +101,18 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
       bulletedList: () => formatBulletList(editor, blockType),
       indent: () => editor.dispatchCommand(INDENT_CONTENT_COMMAND, undefined),
       outdent: () => editor.dispatchCommand(OUTDENT_CONTENT_COMMAND, undefined),
+      h1: () => formatHeading(editor, blockType, "h1"),
+      h2: () => formatHeading(editor, blockType, "h2"),
+      h3: () => formatHeading(editor, blockType, "h3"),
+      h4: () => formatHeading(editor, blockType, "h4"),
+      h5: () => formatHeading(editor, blockType, "h5"),
+      h6: () => formatHeading(editor, blockType, "h6"),
     }),
     [blockType],
   );
   const $updateToolbar = useCallback(() => {
     const selection = $getSelection();
+    let type: ListType | string = "";
     if ($isRangeSelection(selection)) {
       set("isImageCaption", false);
 
@@ -167,17 +152,14 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
             anchorNode,
             ListNode,
           );
-          const type = parentList
-            ? parentList.getListType()
-            : element.getListType();
+          type = parentList ? parentList.getListType() : element.getListType();
 
-          set("blockType", type);
+          set("blockType", type as ListType);
         } else {
-          const type = $isHeadingNode(element)
-            ? element.getTag()
-            : element.getType();
+          type = $isHeadingNode(element) ? element.getTag() : element.getType();
           if (type in blockTypeToBlockName) {
             set("blockType", type as keyof typeof blockTypeToBlockName);
+            console.log("blockType_2", type);
           }
           if ($isCodeNode(element)) {
             const language =
@@ -227,6 +209,7 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
       );
     }
     if ($isRangeSelection(selection) || $isTableSelection(selection)) {
+      console.log("blockType", type);
       // Update text format
       set("isBold", selection.hasFormat("bold"));
       set("isItalic", selection.hasFormat("italic"));
@@ -239,6 +222,12 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
         "fontSize",
         $getSelectionStyleValueForProperty(selection, "font-size", "15px"),
       );
+      set("isH1", type === "h1");
+      set("isH2", type === "h2");
+      set("isH3", type === "h3");
+      set("isH4", type === "h4");
+      set("isH5", type === "h5");
+      set("isH6", type === "h6");
     }
   }, [editor, set]);
 

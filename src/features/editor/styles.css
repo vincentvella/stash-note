@@ -14,12 +14,10 @@ body {
 
 .other h2 {
   font-size: 18px;
-  color: #444;
   margin-bottom: 7px;
 }
 
 .other a {
-  color: #777;
   text-decoration: underline;
   font-size: 14px;
 }
@@ -32,7 +30,6 @@ ol {
 
 h1 {
   font-size: 24px;
-  color: #333;
 }
 
 .ltr {
@@ -44,7 +41,6 @@ h1 {
 }
 
 .editor-placeholder {
-  color: #999;
   overflow: hidden;
   position: absolute;
   text-overflow: ellipsis;
@@ -89,7 +85,6 @@ h1 {
 }
 
 .editor-code {
-  background-color: rgb(240, 242, 245);
   font-family: Menlo, Consolas, Monaco, monospace;
   display: block;
   padding: 8px 8px 8px 52px;
@@ -112,7 +107,6 @@ h1 {
   top: 0;
   border-right: 1px solid #ccc;
   padding: 8px;
-  color: #777;
   white-space: pre-wrap;
   text-align: right;
   min-width: 25px;
@@ -125,7 +119,6 @@ h1 {
   font-size: 10px;
   text-transform: uppercase;
   position: absolute;
-  color: rgba(0, 0, 0, 0.5);
 }
 
 .editor-tokenComment {
@@ -172,7 +165,6 @@ h1 {
 
 .editor-heading-h1 {
   font-size: 24px;
-  color: rgb(5, 5, 5);
   font-weight: 400;
   margin: 0;
   margin-bottom: 12px;
@@ -181,7 +173,6 @@ h1 {
 
 .editor-heading-h2 {
   font-size: 15px;
-  color: rgb(101, 103, 107);
   font-weight: 700;
   margin: 0;
   margin-top: 10px;
@@ -193,7 +184,6 @@ h1 {
   margin: 0;
   margin-left: 20px;
   font-size: 15px;
-  color: rgb(101, 103, 107);
   border-left-color: rgb(206, 208, 212);
   border-left-width: 4px;
   border-left-style: solid;

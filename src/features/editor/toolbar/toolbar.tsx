@@ -7,9 +7,13 @@ export const Toolbar = ({ editorRef: _editorRef }: ToolbarProps) => {
   const setIsFormatting = useExternalEditorStore(
     (state) => state.handleFormatting,
   );
+  const toggleMetaMenu = useExternalEditorStore(
+    (state) => state.toggleMetaMenu,
+  );
   return (
     <ScrollView className="bg-neutral-900 p-1" horizontal>
       <ToolbarIcon icon="rtt" handlePress={setIsFormatting} />
+      <ToolbarIcon icon="keyboard-command" handlePress={toggleMetaMenu} />
     </ScrollView>
   );
 };

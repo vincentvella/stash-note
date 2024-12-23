@@ -11,11 +11,12 @@ import "./styles.css";
 const theme: EditorThemeClasses = {
   code: "editor-code",
   heading: {
-    h1: "editor-heading-h1",
-    h2: "editor-heading-h2",
-    h3: "editor-heading-h3",
-    h4: "editor-heading-h4",
-    h5: "editor-heading-h5",
+    h1: "text-4xl",
+    h2: "text-3xl",
+    h3: "text-2xl",
+    h4: "text-xl",
+    h5: "text-lg",
+    h6: "text-md",
   },
   image: "editor-image",
   link: "editor-link",
