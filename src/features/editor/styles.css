@@ -12,32 +12,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-.other h2 {
-  font-size: 18px;
-  margin-bottom: 7px;
-}
-
 .other a {
   text-decoration: underline;
   font-size: 14px;
-}
-
-ol {
-  padding: 0;
-  margin: 0;
-  list-style-type: none;
-}
-
-h1 {
-  font-size: 24px;
-}
-
-.ltr {
-  text-align: left;
-}
-
-.rtl {
-  text-align: right;
 }
 
 .editor-placeholder {
@@ -52,31 +29,8 @@ h1 {
   pointer-events: none;
 }
 
-.editor-text-bold {
-  font-weight: bold;
-}
-
-.editor-text-italic {
-  font-style: italic;
-}
-
-.editor-text-underline {
-  text-decoration: underline;
-}
-
-.editor-text-strikethrough {
-  text-decoration: line-through;
-}
-
-.editor-text-underlineStrikethrough {
-  text-decoration: underline line-through;
-}
-
 .editor-text-code {
-  background-color: rgb(240, 242, 245);
-  padding: 1px 0.25rem;
   font-family: Menlo, Consolas, Monaco, monospace;
-  font-size: 94%;
 }
 
 .editor-link {
@@ -86,39 +40,14 @@ h1 {
 
 .editor-code {
   font-family: Menlo, Consolas, Monaco, monospace;
-  display: block;
-  padding: 8px 8px 8px 52px;
-  line-height: 1.53;
-  font-size: 13px;
-  margin: 0;
-  margin-top: 8px;
-  margin-bottom: 8px;
-  tab-size: 2;
-  /* white-space: pre; */
-  overflow-x: auto;
-  position: relative;
 }
 
 .editor-code:before {
   content: attr(data-gutter);
-  position: absolute;
-  background-color: #eee;
-  left: 0;
-  top: 0;
-  border-right: 1px solid #ccc;
-  padding: 8px;
-  white-space: pre-wrap;
-  text-align: right;
-  min-width: 25px;
 }
+
 .editor-code:after {
   content: attr(data-highlight-language);
-  top: 0;
-  right: 3px;
-  padding: 3px;
-  font-size: 10px;
-  text-transform: uppercase;
-  position: absolute;
 }
 
 .editor-tokenComment {
@@ -151,33 +80,6 @@ h1 {
 
 .editor-tokenFunction {
   color: #dd4a68;
-}
-
-.editor-paragraph {
-  margin: 0;
-  margin-bottom: 8px;
-  position: relative;
-}
-
-.editor-paragraph:last-child {
-  margin-bottom: 0;
-}
-
-.editor-heading-h1 {
-  font-size: 24px;
-  font-weight: 400;
-  margin: 0;
-  margin-bottom: 12px;
-  padding: 0;
-}
-
-.editor-heading-h2 {
-  font-size: 15px;
-  font-weight: 700;
-  margin: 0;
-  margin-top: 10px;
-  padding: 0;
-  text-transform: uppercase;
 }
 
 .editor-quote {

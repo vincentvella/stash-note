@@ -237,6 +237,8 @@ export const formatCode = (editor: LexicalEditor, blockType: string) => {
         }
       }
     });
+  } else {
+    formatParagraph(editor);
   }
 };
 

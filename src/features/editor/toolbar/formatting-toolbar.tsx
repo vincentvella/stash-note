@@ -40,6 +40,11 @@ export function FormattingToolbar({ editorRef }: FormattingToolbar) {
             icon="format-strikethrough"
             onPress={() => editorRef?.current?.strikethrough()}
           />
+          <ToolbarItem
+            name="isCode"
+            icon="code"
+            onPress={() => editorRef?.current?.code()}
+          />
           <AlignmentDropdown editorRef={editorRef} />
           <ToolbarItem
             evaluation={(state) => state.blockType === "bullet"}

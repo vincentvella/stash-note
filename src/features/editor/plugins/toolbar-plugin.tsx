@@ -51,7 +51,7 @@ import { $isTableNode, $isTableSelection } from "@lexical/table";
 import { forwardRef, useCallback, useEffect, useState } from "react";
 import { DOMImperativeFactory, useDOMImperativeHandle } from "expo/dom";
 import { getSelectedNode } from "../utils/getSelectedNode";
-import { formatBulletList, formatHeading } from "../toolbar/utils";
+import { formatBulletList, formatCode, formatHeading } from "../toolbar/utils";
 import { blockTypeToBlockName, useToolbarState } from "../useToolbarState";
 
 export interface ToolbarRef extends DOMImperativeFactory {
@@ -107,6 +107,7 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
       h4: () => formatHeading(editor, blockType, "h4"),
       h5: () => formatHeading(editor, blockType, "h5"),
       h6: () => formatHeading(editor, blockType, "h6"),
+      code: () => formatCode(editor, blockType),
     }),
     [blockType],
   );
@@ -159,16 +160,17 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
           type = $isHeadingNode(element) ? element.getTag() : element.getType();
           if (type in blockTypeToBlockName) {
             set("blockType", type as keyof typeof blockTypeToBlockName);
-            console.log("blockType_2", type);
           }
           if ($isCodeNode(element)) {
+            set("isCode", true);
             const language =
               element.getLanguage() as keyof typeof CODE_LANGUAGE_MAP;
             set(
               "codeLanguage",
               language ? CODE_LANGUAGE_MAP[language] || language : "",
             );
-            return;
+          } else {
+            set("isCode", false);
           }
         }
       }
@@ -209,7 +211,6 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
       );
     }
     if ($isRangeSelection(selection) || $isTableSelection(selection)) {
-      console.log("blockType", type);
       // Update text format
       set("isBold", selection.hasFormat("bold"));
       set("isItalic", selection.hasFormat("italic"));
@@ -217,7 +218,6 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
       set("isStrikethrough", selection.hasFormat("strikethrough"));
       set("isSubscript", selection.hasFormat("subscript"));
       set("isSuperscript", selection.hasFormat("superscript"));
-      set("isCode", selection.hasFormat("code"));
       set(
         "fontSize",
         $getSelectionStyleValueForProperty(selection, "font-size", "15px"),
