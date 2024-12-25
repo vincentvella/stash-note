@@ -4,6 +4,9 @@ import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
 import { ScrollView, View } from "react-native";
 import { ToolbarIcon, ToolbarItem } from "./toolbar-item";
 import { AlignmentDropdown } from "./alignment-dropdown";
+import Button from "../../core/button";
+import { Text } from "../../core/text";
+import { useToolbarState } from "../useToolbarState";
 
 interface FormattingToolbar extends ToolbarProps {}
 
@@ -45,6 +48,7 @@ export function FormattingToolbar({ editorRef }: FormattingToolbar) {
             icon="code"
             onPress={() => editorRef?.current?.code()}
           />
+          <CodeLanguageTrigger />
           <AlignmentDropdown editorRef={editorRef} />
           <ToolbarItem
             evaluation={(state) => state.blockType === "bullet"}
@@ -64,5 +68,23 @@ export function FormattingToolbar({ editorRef }: FormattingToolbar) {
         </ScrollView>
       </View>
     </Animated.View>
+  );
+}
+
+function CodeLanguageTrigger() {
+  const nodeIsCode = useToolbarState((state) => state.isCode);
+
+  const handleSelectingLanguage = useExternalEditorStore(
+    (state) => state.handleSelectingLanguage,
+  );
+
+  if (!nodeIsCode) {
+    return null;
+  }
+
+  return (
+    <Button onPress={handleSelectingLanguage} className="p-1">
+      <Text className="text-xl">Language</Text>
+    </Button>
   );
 }

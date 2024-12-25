@@ -4,15 +4,19 @@ import { NonFunctionProperties } from "./toolbar/types";
 interface ExternalEditorState {
   isFormatting: boolean;
   isMetaMenuOpen: boolean;
+  isSelectingLanguage: boolean;
   handleFormatting: () => void;
   handleNotFormatting: () => void;
   resetExternalEditorState: () => void;
   toggleMetaMenu: () => void;
+  handleSelectingLanguage: () => void;
+  handleSelectedLanguage: () => void;
 }
 
 const INITIAL_STATE: NonFunctionProperties<ExternalEditorState> = {
   isFormatting: false,
   isMetaMenuOpen: false,
+  isSelectingLanguage: false,
 };
 
 export const useExternalEditorStore = create<ExternalEditorState>()((set) => ({
@@ -22,4 +26,6 @@ export const useExternalEditorStore = create<ExternalEditorState>()((set) => ({
   resetExternalEditorState: () => set(INITIAL_STATE),
   toggleMetaMenu: () =>
     set((state) => ({ isMetaMenuOpen: !state.isMetaMenuOpen })),
+  handleSelectingLanguage: () => set({ isSelectingLanguage: true }),
+  handleSelectedLanguage: () => set({ isSelectingLanguage: false }),
 }));

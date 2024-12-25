@@ -30,6 +30,7 @@ import theme from "./theme";
 import { nodes } from "./nodes";
 import { EditorState } from "./useToolbarState";
 import { NonFunctionProperties } from "./toolbar/types";
+import CodeHighlightPlugin from "./plugins/code-highlighting";
 
 const placeholder = "Enter some text...";
 
@@ -102,6 +103,7 @@ const Editor = forwardRef<
         <TablePlugin />
         <ClearEditorPlugin />
         <ClickableLinkPlugin />
+        <CodeHighlightPlugin />
         <InitialValuePlugin initialValue={initialValue} />
       </div>
     </div>

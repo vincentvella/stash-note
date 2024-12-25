@@ -24,6 +24,7 @@ import { $isTableSelection } from "@lexical/table";
 import { $getNearestBlockElementAncestorOrThrow } from "@lexical/utils";
 import {
   $createParagraphNode,
+  $getRoot,
   $getSelection,
   $isRangeSelection,
   $isTextNode,
@@ -34,6 +35,7 @@ import {
   MAX_ALLOWED_FONT_SIZE,
   MIN_ALLOWED_FONT_SIZE,
 } from "../useToolbarState";
+import { insertRangeAfter } from "lexical/LexicalNode";
 
 // eslint-disable-next-line no-shadow
 export enum UpdateFontSizeType {
@@ -182,7 +184,6 @@ export const formatHeading = (
 };
 
 export const formatBulletList = (editor: LexicalEditor, blockType: string) => {
-  console.log("blockType", blockType);
   if (blockType !== "bullet") {
     editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined);
   } else {
@@ -221,12 +222,22 @@ export const formatQuote = (editor: LexicalEditor, blockType: string) => {
 export const formatCode = (editor: LexicalEditor, blockType: string) => {
   if (blockType !== "code") {
     editor.update(() => {
+      const root = $getRoot();
+      const lastRootChild = root.getLastChild();
       let selection = $getSelection();
-
       if (selection !== null) {
+        let isCurrentNodeLastChild = false;
         if (selection.isCollapsed()) {
+          isCurrentNodeLastChild =
+            (selection.getNodes().at(-1)?.getParent()?.is(lastRootChild) ||
+              selection.getNodes().at(-1)?.getParent()?.is(root)) ??
+            false;
           $setBlocksType(selection, () => $createCodeNode());
         } else {
+          isCurrentNodeLastChild =
+            (selection.getNodes().at(-1)?.getParent()?.is(lastRootChild) ||
+              selection.getNodes().at(-1)?.getParent()?.is(root)) ??
+            false;
           const textContent = selection.getTextContent();
           const codeNode = $createCodeNode();
           selection.insertNodes([codeNode]);
@@ -234,6 +245,9 @@ export const formatCode = (editor: LexicalEditor, blockType: string) => {
           if ($isRangeSelection(selection)) {
             selection.insertRawText(textContent);
           }
+        }
+        if (isCurrentNodeLastChild) {
+          root.append($createParagraphNode());
         }
       }
     });

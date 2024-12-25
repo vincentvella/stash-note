@@ -11,7 +11,8 @@ import { cn } from "@/src/utilities/cn";
 
 const theme: EditorThemeClasses = {
   code: cn(
-    "editor-code block bg-neutral-900 dark:bg-neutral-600 p-2 m-0 my-2 overflow-x-auto relative",
+    "editor-code",
+    "block bg-neutral-900 p-2 pt-6 pl-8 m-0 my-2 overflow-x-auto relative font-code",
   ),
   heading: {
     h1: cn("text-4xl"),
@@ -53,6 +54,38 @@ const theme: EditorThemeClasses = {
     overflowed: "editor-text-overflowed",
     strikethrough: cn("line-through"),
     underline: cn("underline"),
+  },
+  codeHighlight: {
+    atrule: cn("color-sky-700"),
+    attr: cn("color-sky-700"),
+    boolean: cn("color-pink-800"),
+    builtin: cn("color-lime-600"),
+    cdata: cn("color-slate-500"),
+    char: cn("color-lime-600"),
+    class: cn("color-rose-500"),
+    "class-name": cn("color-rose-500"),
+    comment: cn("color-slate-500"),
+    constant: cn("color-pink-800"),
+    deleted: cn("color-pink-800"),
+    doctype: cn("color-slate-500"),
+    entity: cn("color-yellow-700"),
+    function: cn("color-rose-500"),
+    important: cn("color-amber-500"),
+    inserted: cn("color-lime-600"),
+    keyword: cn("color-sky-700"),
+    namespace: cn("color-amber-500"),
+    number: cn("color-pink-800"),
+    operator: cn("color-yellow-700"),
+    prolog: cn("color-slate-500"),
+    property: cn("color-pink-800"),
+    punctuation: cn("color-neutral-400"),
+    regex: cn("color-amber-500"),
+    selector: cn("color-lime-600"),
+    string: cn("color-lime-600"),
+    symbol: cn("color-pink-800"),
+    tag: cn("color-pink-800"),
+    url: cn("color-yellow-700"),
+    variable: cn("color-amber-500"),
   },
 };
 

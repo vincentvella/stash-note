@@ -8,6 +8,7 @@
 import "../styles.css";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import {
+  $getNodeByKey,
   $getSelection,
   $isElementNode,
   $isLineBreakNode,
@@ -34,6 +35,7 @@ import {
   $isCodeNode,
   // CODE_LANGUAGE_FRIENDLY_NAME_MAP,
   CODE_LANGUAGE_MAP,
+  $createCodeHighlightNode,
   // getLanguageFriendlyName,
 } from "@lexical/code";
 import {
@@ -53,6 +55,7 @@ import { DOMImperativeFactory, useDOMImperativeHandle } from "expo/dom";
 import { getSelectedNode } from "../utils/getSelectedNode";
 import { formatBulletList, formatCode, formatHeading } from "../toolbar/utils";
 import { blockTypeToBlockName, useToolbarState } from "../useToolbarState";
+import { JSONValue } from "expo/build/dom/dom.types";
 
 export interface ToolbarRef extends DOMImperativeFactory {
   undo: () => void;
@@ -108,6 +111,16 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
       h5: () => formatHeading(editor, blockType, "h5"),
       h6: () => formatHeading(editor, blockType, "h6"),
       code: () => formatCode(editor, blockType),
+      setCodeLanguage: (language: JSONValue) => {
+        editor.update(() => {
+          if (selectedElementKey !== null && typeof language === "string") {
+            const node = $getNodeByKey(selectedElementKey);
+            if ($isCodeNode(node)) {
+              node.setLanguage(language);
+            }
+          }
+        });
+      },
     }),
     [blockType],
   );

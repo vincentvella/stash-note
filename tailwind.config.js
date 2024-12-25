@@ -24,6 +24,7 @@ module.exports = {
         bold: ["SpaceMono-Bold", "700"],
         extrabold: ["SpaceMono-Bold", "800"],
         black: ["SpaceMono-Bold", "900"],
+        code: "Menlo, Consolas, Monaco, monospace",
       },
       colors: {
         primary: "#4630eb",

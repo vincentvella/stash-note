@@ -29,25 +29,35 @@ body {
   pointer-events: none;
 }
 
-.editor-text-code {
-  font-family: Menlo, Consolas, Monaco, monospace;
-}
-
 .editor-link {
   color: rgb(33, 111, 219);
   text-decoration: none;
 }
 
 .editor-code {
-  font-family: Menlo, Consolas, Monaco, monospace;
+  tab-size: 2;
 }
 
 .editor-code:before {
   content: attr(data-gutter);
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-right: 1px solid #ccc;
+  padding: 8px;
+  padding-top: 24px;
+  white-space: pre-wrap;
+  text-align: right;
+  min-width: 25px;
 }
 
 .editor-code:after {
   content: attr(data-highlight-language);
+  position: absolute;
+  top: 0;
+  right: 3px;
+  padding: 3px;
+  text-transform: uppercase;
 }
 
 .editor-tokenComment {
