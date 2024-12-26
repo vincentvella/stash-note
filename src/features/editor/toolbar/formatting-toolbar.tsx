@@ -1,12 +1,22 @@
 import { useExternalEditorStore } from "../useExternalEditorStore";
 import { ToolbarProps } from "./types";
-import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
+import Animated, {
+  Easing,
+  ReduceMotion,
+  SlideInDown,
+  SlideOutDown,
+  runOnUI,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { ScrollView, View } from "react-native";
 import { ToolbarIcon, ToolbarItem } from "./toolbar-item";
 import { AlignmentDropdown } from "./alignment-dropdown";
 import Button from "../../core/button";
 import { Text } from "../../core/text";
 import { useToolbarState } from "../useToolbarState";
+import { useEffect } from "react";
 
 interface FormattingToolbar extends ToolbarProps {}
 
@@ -72,19 +82,47 @@ export function FormattingToolbar({ editorRef }: FormattingToolbar) {
 }
 
 function CodeLanguageTrigger() {
+  const width = useSharedValue(0);
   const nodeIsCode = useToolbarState((state) => state.isCode);
+
+  function languageSelectorWorklet(nodeIsCode: boolean) {
+    "worklet";
+    if (nodeIsCode) {
+      width.value = withTiming(100, {
+        duration: 500,
+        easing: Easing.ease,
+        reduceMotion: ReduceMotion.System,
+      });
+    } else {
+      width.value = withTiming(0, {
+        duration: 500,
+        easing: Easing.ease,
+        reduceMotion: ReduceMotion.System,
+      });
+    }
+  }
 
   const handleSelectingLanguage = useExternalEditorStore(
     (state) => state.handleSelectingLanguage,
   );
 
-  if (!nodeIsCode) {
-    return null;
-  }
+  useEffect(() => {
+    runOnUI(languageSelectorWorklet)(nodeIsCode);
+  }, [nodeIsCode]);
+
+  const style = useAnimatedStyle(() => {
+    return {
+      width: width.value,
+    };
+  }, [width]);
 
   return (
-    <Button onPress={handleSelectingLanguage} className="p-1">
-      <Text className="text-xl">Language</Text>
-    </Button>
+    <Animated.View style={style} className="justify-center align-middle">
+      <Button onPress={handleSelectingLanguage} className="p-1">
+        <Text className="text-xl" numberOfLines={1} ellipsizeMode="clip">
+          Language
+        </Text>
+      </Button>
+    </Animated.View>
   );
 }

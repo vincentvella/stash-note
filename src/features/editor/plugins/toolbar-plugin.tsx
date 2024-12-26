@@ -290,28 +290,6 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
     );
   }, [$updateToolbar, editor]);
 
-  // const applyStyleText = useCallback(
-  //   (styles: Record<string, string>, skipHistoryStack?: boolean) => {
-  //     activeEditor.update(
-  //       () => {
-  //         const selection = $getSelection();
-  //         if (selection !== null) {
-  //           $patchStyleText(selection, styles);
-  //         }
-  //       },
-  //       skipHistoryStack ? { tag: "historic" } : {},
-  //     );
-  //   },
-  //   [activeEditor],
-  // );
-
-  // const onFontColorSelect = useCallback(
-  //   (value: string, skipHistoryStack: boolean) => {
-  //     applyStyleText({ color: value }, skipHistoryStack);
-  //   },
-  //   [applyStyleText],
-  // );
-
   // const onBgColorSelect = useCallback(
   //   (value: string, skipHistoryStack: boolean) => {
   //     applyStyleText({ "background-color": value }, skipHistoryStack);

@@ -64,8 +64,8 @@ export function CommandPopup({ editorRef }: ToolbarProps) {
   return (
     <Animated.View entering={SlideInDown} exiting={SlideOutDown}>
       <View className="bg-neutral-900 p-1 h-full m-2 rounded-lg flex">
+        <Text className="text-2xl p-4 text-center">Command Menu</Text>
         <View className="absolute top-3 right-3">
-          <Text className="text-2xl p-4 text-center">Command Menu</Text>
           <ToolbarIcon
             icon="close"
             handlePress={toggleMetaMenu}
