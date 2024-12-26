@@ -31,6 +31,7 @@ import { nodes } from "./nodes";
 import { EditorState } from "./useToolbarState";
 import { NonFunctionProperties } from "./toolbar/types";
 import CodeHighlightPlugin from "./plugins/code-highlighting";
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 
 const placeholder = "Enter some text...";
 
@@ -54,11 +55,18 @@ const editorConfig: InitialConfigType = {
   theme,
 };
 
+function useLowerCase() {
+  const [editor] = useLexicalComposerContext();
+  const rootElement = editor.getRootElement();
+  rootElement?.setAttribute("autocapitalize", "off");
+}
+
 const Editor = forwardRef<
   ToolbarRef,
   Omit<EditorProps, "width" | "height" | "sync">
 >(function RichTextEditor({ setEditorState, colorScheme, initialValue }, ref) {
   const [isLinkEditMode, setIsLinkEditMode] = useState<boolean>(false);
+  useLowerCase();
   return (
     <div>
       <ToolbarPlugin ref={ref} setIsLinkEditMode={setIsLinkEditMode} />
