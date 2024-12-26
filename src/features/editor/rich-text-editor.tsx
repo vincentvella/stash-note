@@ -11,7 +11,7 @@ import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
 import { cn } from "@/src/utilities/cn";
 import { ColorScheme } from "@/src/hooks/theme/types";
-import { forwardRef, useRef, useState } from "react";
+import { forwardRef, useState } from "react";
 import ToolbarPlugin, { ToolbarRef } from "./plugins/toolbar-plugin";
 import InitialValuePlugin from "./plugins/initial-value-plugin";
 import { ToolbarContext } from "./context/toolbar";
@@ -21,7 +21,6 @@ import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
 import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { HashtagPlugin } from "@lexical/react/LexicalHashtagPlugin";
-import { $createCodeHighlightNode } from "@lexical/code";
 import { HorizontalRulePlugin } from "@lexical/react/LexicalHorizontalRulePlugin";
 import { SelectionAlwaysOnDisplay } from "@lexical/react/LexicalSelectionAlwaysOnDisplay";
 import { TablePlugin } from "@lexical/react/LexicalTablePlugin";
@@ -32,8 +31,6 @@ import { nodes } from "./nodes";
 import { EditorState } from "./useToolbarState";
 import { NonFunctionProperties } from "./toolbar/types";
 import CodeHighlightPlugin from "./plugins/code-highlighting";
-import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
-import { $getSelection } from "lexical";
 
 const placeholder = "Enter some text...";
 
@@ -61,9 +58,7 @@ const Editor = forwardRef<
   ToolbarRef,
   Omit<EditorProps, "width" | "height" | "sync">
 >(function RichTextEditor({ setEditorState, colorScheme, initialValue }, ref) {
-  const charsSetWithShift = useRef<Record<string, boolean>>({});
   const [isLinkEditMode, setIsLinkEditMode] = useState<boolean>(false);
-  const [editor] = useLexicalComposerContext();
   return (
     <div>
       <ToolbarPlugin ref={ref} setIsLinkEditMode={setIsLinkEditMode} />
@@ -78,34 +73,6 @@ const Editor = forwardRef<
               autoCapitalize="none"
               spellCheck={false}
               aria-autocapitalize="none"
-              onKeyUp={(e) => {
-                // Handles the cases where the user is writing code that isn't capitalized by default
-                editor.update(() => {
-                  const selection = $getSelection();
-                  const nodes = selection?.getNodes();
-                  const hasSingleNode = nodes?.length === 1;
-                  if (hasSingleNode) {
-                    const parent = selection?.getNodes()?.[0]?.getParent();
-                    const isCodeBlock = parent?.getType() === "code";
-                    const isSingleCharacter =
-                      parent?.getTextContent().length === 1;
-                    const firstNode = selection?._cachedNodes?.[0];
-                    if (isCodeBlock && isSingleCharacter && firstNode) {
-                      if (
-                        !e.shiftKey &&
-                        !charsSetWithShift.current[firstNode.__key]
-                      ) {
-                        const node = $createCodeHighlightNode(
-                          parent?.getTextContent().toLowerCase(),
-                        );
-                        firstNode.replace(node);
-                      } else {
-                        charsSetWithShift.current[firstNode.__key] = true;
-                      }
-                    }
-                  }
-                });
-              }}
               className={cn(
                 "resize-none relative outline-none",
                 colorScheme === "dark"

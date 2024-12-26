@@ -50,7 +50,6 @@ export interface EditorState {
   blockType: keyof typeof blockTypeToBlockName;
   canRedo: boolean;
   canUndo: boolean;
-  codeLanguage: string;
   elementFormat: ElementFormatType;
   fontColor: string;
   fontFamily: string;
@@ -73,7 +72,6 @@ const INITIAL_TOOLBAR_STATE: NonFunctionProperties<EditorState> = {
   blockType: "paragraph",
   canRedo: false,
   canUndo: false,
-  codeLanguage: "",
   elementFormat: "left",
   fontColor: "#000",
   fontFamily: "Arial",

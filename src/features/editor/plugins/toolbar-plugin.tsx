@@ -8,7 +8,6 @@
 import "../styles.css";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import {
-  $getNodeByKey,
   $getSelection,
   $isElementNode,
   $isLineBreakNode,
@@ -26,22 +25,9 @@ import {
   SELECTION_CHANGE_COMMAND,
   UNDO_COMMAND,
 } from "lexical";
-import {
-  $getSelectionStyleValueForProperty,
-  // $isParentElementRTL,
-  // $patchStyleText,
-} from "@lexical/selection";
-import {
-  $isCodeNode,
-  // CODE_LANGUAGE_FRIENDLY_NAME_MAP,
-  CODE_LANGUAGE_MAP,
-  $createCodeHighlightNode,
-  // getLanguageFriendlyName,
-} from "@lexical/code";
-import {
-  $isLinkNode,
-  // TOGGLE_LINK_COMMAND
-} from "@lexical/link";
+import { $getSelectionStyleValueForProperty } from "@lexical/selection";
+import { $isCodeNode } from "@lexical/code";
+import { $isLinkNode } from "@lexical/link";
 import { $isListNode, ListNode, ListType } from "@lexical/list";
 import { $isHeadingNode } from "@lexical/rich-text";
 import {
@@ -113,10 +99,18 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
       code: () => formatCode(editor, blockType),
       setCodeLanguage: (language: JSONValue) => {
         editor.update(() => {
-          if (selectedElementKey !== null && typeof language === "string") {
-            const node = $getNodeByKey(selectedElementKey);
+          const selection = $getSelection();
+          if (selection !== null && typeof language === "string") {
+            const node = selection.getNodes()[0];
             if ($isCodeNode(node)) {
               node.setLanguage(language);
+              return;
+            }
+            const parent = node.getParent();
+            if (parent !== null) {
+              if ($isCodeNode(parent)) {
+                parent.setLanguage(language);
+              }
             }
           }
         });
@@ -176,12 +170,6 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
           }
           if ($isCodeNode(element)) {
             set("isCode", true);
-            const language =
-              element.getLanguage() as keyof typeof CODE_LANGUAGE_MAP;
-            set(
-              "codeLanguage",
-              language ? CODE_LANGUAGE_MAP[language] || language : "",
-            );
           } else {
             set("isCode", false);
           }

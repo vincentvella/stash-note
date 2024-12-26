@@ -56,36 +56,36 @@ const theme: EditorThemeClasses = {
     underline: cn("underline"),
   },
   codeHighlight: {
-    atrule: cn("color-sky-700"),
-    attr: cn("color-sky-700"),
-    boolean: cn("color-pink-800"),
-    builtin: cn("color-lime-600"),
-    cdata: cn("color-slate-500"),
-    char: cn("color-lime-600"),
-    class: cn("color-rose-500"),
-    "class-name": cn("color-rose-500"),
-    comment: cn("color-slate-500"),
-    constant: cn("color-pink-800"),
-    deleted: cn("color-pink-800"),
-    doctype: cn("color-slate-500"),
-    entity: cn("color-yellow-700"),
-    function: cn("color-rose-500"),
-    important: cn("color-amber-500"),
-    inserted: cn("color-lime-600"),
-    keyword: cn("color-sky-700"),
-    namespace: cn("color-amber-500"),
-    number: cn("color-pink-800"),
-    operator: cn("color-yellow-700"),
-    prolog: cn("color-slate-500"),
-    property: cn("color-pink-800"),
-    punctuation: cn("color-neutral-400"),
-    regex: cn("color-amber-500"),
-    selector: cn("color-lime-600"),
-    string: cn("color-lime-600"),
-    symbol: cn("color-pink-800"),
-    tag: cn("color-pink-800"),
-    url: cn("color-yellow-700"),
-    variable: cn("color-amber-500"),
+    atrule: cn("text-teal-300"), // Monokai uses a cool teal-like color for things like @rules
+    attr: cn("text-teal-300"), // Similar color for attributes
+    boolean: cn("text-orange-400"), // Monokai's boolean values are often a bright orange
+    builtin: cn("text-lime-400"), // Builtin functions or objects are light greenish-yellow
+    cdata: cn("text-gray-500"), // CDATA is a muted gray tone
+    char: cn("text-lime-400"), // Char values are light greenish-yellow like builtins
+    class: cn("text-pink-400"), // Classes are typically a soft pink in Monokai
+    "class-name": cn("text-pink-400"), // Class names also in pink
+    comment: cn("text-gray-600"), // Comments are gray with a hint of greenish tone
+    constant: cn("text-orange-400"), // Constants are usually orange in Monokai
+    deleted: cn("text-red-400"), // Deleted code is typically red
+    doctype: cn("text-gray-500"), // Doctype is often a muted gray
+    entity: cn("text-yellow-400"), // Entities are yellow in Monokai
+    function: cn("text-cyan-400"), // Functions are often a cyan-like color
+    important: cn("text-yellow-300"), // Important often takes a yellowish tint
+    inserted: cn("text-lime-400"), // Inserted code is light greenish-yellow
+    keyword: cn("text-pink-400"), // Keywords are typically pink in Monokai
+    namespace: cn("text-yellow-300"), // Namespaces are generally light yellow
+    number: cn("text-orange-400"), // Numbers are often bright orange in Monokai
+    operator: cn("text-yellow-400"), // Operators get a yellowish tone
+    prolog: cn("text-gray-500"), // Prolog often uses a neutral gray tone
+    property: cn("text-orange-400"), // Properties are typically orange
+    punctuation: cn("text-gray-400"), // Punctuation gets a neutral light gray
+    regex: cn("text-yellow-300"), // Regex is often yellow or golden
+    selector: cn("text-lime-400"), // CSS selectors are a light lime
+    string: cn("text-green-400"), // Strings are greenish in Monokai
+    symbol: cn("text-orange-400"), // Symbols often match constants or numbers (orange)
+    tag: cn("text-pink-400"), // Tags are typically a soft pink
+    url: cn("text-yellow-400"), // URLs are a yellow tone
+    variable: cn("text-cyan-400"), // Variables are often cyan or light blue
   },
 };
 
