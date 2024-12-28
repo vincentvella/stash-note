@@ -36,6 +36,7 @@ import {
   mergeRegister,
 } from "@lexical/utils";
 import { $isTableNode, $isTableSelection } from "@lexical/table";
+import { TOGGLE_LINK_COMMAND } from "@lexical/link";
 import { forwardRef, useCallback, useEffect, useState } from "react";
 import { DOMImperativeFactory, useDOMImperativeHandle } from "expo/dom";
 import { getSelectedNode } from "../utils/getSelectedNode";
@@ -57,12 +58,10 @@ export interface ToolbarRef extends DOMImperativeFactory {
   bulletedList: () => void;
 }
 
-type ToolbarProps = {
-  setIsLinkEditMode: (editable: boolean) => void;
-};
+type ToolbarProps = {};
 
 export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
-  { setIsLinkEditMode },
+  {},
   ref,
 ) {
   const [editor] = useLexicalComposerContext();
@@ -72,6 +71,7 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
   );
   const set = useToolbarState((state) => state.set);
   const blockType = useToolbarState((state) => state.blockType);
+  const isLink = useToolbarState((state) => state.isLink);
   useDOMImperativeHandle(
     ref,
     () => ({
@@ -95,6 +95,21 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
       h3: () => formatHeading(editor, blockType, "h3"),
       h4: () => formatHeading(editor, blockType, "h4"),
       h5: () => formatHeading(editor, blockType, "h5"),
+      link: () => {
+        editor.update(() => {
+          if (isLink) {
+            editor.dispatchCommand(TOGGLE_LINK_COMMAND, null);
+            return;
+          }
+          const selection = $getSelection();
+          if ($isRangeSelection(selection) && !selection.isCollapsed()) {
+            editor.dispatchCommand(
+              TOGGLE_LINK_COMMAND,
+              selection.getTextContent(),
+            );
+          }
+        });
+      },
       h6: () => formatHeading(editor, blockType, "h6"),
       code: () => formatCode(editor, blockType),
       setCodeLanguage: (language: JSONValue) => {
@@ -115,8 +130,11 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
           }
         });
       },
+      clearFocusedLink: () => {
+        set("focusedLink", undefined);
+      },
     }),
-    [blockType],
+    [blockType, isLink],
   );
   const $updateToolbar = useCallback(() => {
     const selection = $getSelection();
@@ -143,7 +161,8 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
       // Update links
       const node = getSelectedNode(selection);
       const parent = node.getParent();
-      const isLink = $isLineBreakNode(parent) || $isLinkNode(node);
+      const isLink =
+        $isLineBreakNode(parent) || $isLinkNode(node) || $isLinkNode(parent);
       set("isLink", isLink);
 
       const tableNode = $findMatchingParent(node, $isTableNode);
@@ -278,13 +297,6 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
     );
   }, [$updateToolbar, editor]);
 
-  // const onBgColorSelect = useCallback(
-  //   (value: string, skipHistoryStack: boolean) => {
-  //     applyStyleText({ "background-color": value }, skipHistoryStack);
-  //   },
-  //   [applyStyleText],
-  // );
-
   // const insertLink = useCallback(() => {
   //   if (!toolbarState.isLink) {
   //     setIsLinkEditMode(true);
@@ -298,19 +310,6 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
   //   }
   // }, [activeEditor, setIsLinkEditMode, toolbarState.isLink]);
   //
-  // const onCodeLanguageSelect = useCallback(
-  //   (value: string) => {
-  //     activeEditor.update(() => {
-  //       if (selectedElementKey !== null) {
-  //         const node = $getNodeByKey(selectedElementKey);
-  //         if ($isCodeNode(node)) {
-  //           node.setLanguage(value);
-  //         }
-  //       }
-  //     });
-  //   },
-  //   [activeEditor, selectedElementKey],
-  // );
   // const insertGifOnClick = (payload: InsertImagePayload) => {
   //   activeEditor.dispatchCommand(INSERT_IMAGE_COMMAND, payload);
   // };

@@ -17,6 +17,7 @@ import Button from "../../core/button";
 import { Text } from "../../core/text";
 import { useToolbarState } from "../useToolbarState";
 import { useEffect } from "react";
+import { Toolbar } from "./toolbar";
 
 interface FormattingToolbar extends ToolbarProps {}
 
@@ -59,6 +60,11 @@ export function FormattingToolbar({ editorRef }: FormattingToolbar) {
             onPress={() => editorRef?.current?.code()}
           />
           <CodeLanguageTrigger />
+          <ToolbarItem
+            name="isLink"
+            icon="link"
+            onPress={() => editorRef?.current?.link()}
+          />
           <AlignmentDropdown editorRef={editorRef} />
           <ToolbarItem
             evaluation={(state) => state.blockType === "bullet"}

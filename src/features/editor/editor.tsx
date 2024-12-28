@@ -6,6 +6,7 @@ import { FloatingToolbar } from "./toolbar/floating-toolbar";
 import { LayoutRectangle, View } from "react-native";
 import { EditorState, useToolbarState } from "./useToolbarState";
 import { NonFunctionProperties } from "./toolbar/types";
+import * as WebBrowser from "expo-web-browser";
 
 type EditorProps = {
   setEditorState: (state: string) => void;
@@ -21,6 +22,9 @@ export function Editor({ setEditorState, initialValue }: EditorProps) {
   function sync(state: NonFunctionProperties<EditorState>) {
     syncAll(state);
   }
+  async function onClickLink(url: string) {
+    await WebBrowser.openBrowserAsync(url);
+  }
   return (
     <>
       <View
@@ -31,6 +35,7 @@ export function Editor({ setEditorState, initialValue }: EditorProps) {
           <RichTextEditor
             ref={ref}
             sync={sync}
+            onClickLink={onClickLink}
             colorScheme={colorScheme}
             initialValue={initialValueRef.current}
             setEditorState={setEditorState}

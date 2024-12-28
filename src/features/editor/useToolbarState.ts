@@ -51,6 +51,7 @@ export interface EditorState {
   canRedo: boolean;
   canUndo: boolean;
   elementFormat: ElementFormatType;
+  focusedLink: string | undefined;
   fontColor: string;
   fontFamily: string;
   fontSize: string;
@@ -77,6 +78,7 @@ const INITIAL_TOOLBAR_STATE: NonFunctionProperties<EditorState> = {
   fontFamily: "Arial",
   // Current font size in px
   fontSize: `${DEFAULT_FONT_SIZE}px`,
+  focusedLink: undefined,
   // Font size input value - for controlled input
   fontSizeInputValue: `${DEFAULT_FONT_SIZE}`,
   isBold: false,
