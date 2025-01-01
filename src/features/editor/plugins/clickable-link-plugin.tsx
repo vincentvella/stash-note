@@ -46,6 +46,7 @@ export function ClickableLinkPlugin({
       }
 
       let url = null;
+      let textContent = null;
       let urlTarget = null;
       nearestEditor.update(() => {
         const clickedNode = $getNearestNodeFromDOMNode(target);
@@ -58,6 +59,7 @@ export function ClickableLinkPlugin({
             if ($isLinkNode(maybeLinkNode)) {
               url = maybeLinkNode.sanitizeUrl(maybeLinkNode.getURL());
               urlTarget = maybeLinkNode.getTarget();
+              textContent = maybeLinkNode.getTextContent();
             } else {
               const a = findMatchingDOM(target, isHTMLAnchorElement);
               if (a !== null) {
@@ -69,7 +71,12 @@ export function ClickableLinkPlugin({
         }
       });
 
-      if (url === null || url === "") {
+      if (
+        url === null ||
+        url === "" ||
+        textContent === null ||
+        textContent === ""
+      ) {
         return;
       }
 
@@ -80,7 +87,7 @@ export function ClickableLinkPlugin({
         return;
       }
 
-      set("focusedLink", url);
+      set("focusedLink", { url, textContent });
       event.preventDefault();
     };
 

@@ -11,7 +11,7 @@ import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
 import { cn } from "@/src/utilities/cn";
 import { ColorScheme } from "@/src/hooks/theme/types";
-import { forwardRef, useState } from "react";
+import { forwardRef } from "react";
 import ToolbarPlugin, { ToolbarRef } from "./plugins/toolbar-plugin";
 import InitialValuePlugin from "./plugins/initial-value-plugin";
 import { ToolbarContext } from "./context/toolbar";
@@ -24,6 +24,10 @@ import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { HashtagPlugin } from "@lexical/react/LexicalHashtagPlugin";
 import { HorizontalRulePlugin } from "@lexical/react/LexicalHorizontalRulePlugin";
 import { SelectionAlwaysOnDisplay } from "@lexical/react/LexicalSelectionAlwaysOnDisplay";
+import {
+  AutoLinkPlugin,
+  createLinkMatcherWithRegExp,
+} from "@lexical/react/LexicalAutoLinkPlugin";
 import { TablePlugin } from "@lexical/react/LexicalTablePlugin";
 import { ClearEditorPlugin } from "@lexical/react/LexicalClearEditorPlugin";
 import theme from "./theme";
@@ -34,6 +38,43 @@ import CodeHighlightPlugin from "./plugins/code-highlighting";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { ClickableLinkPlugin } from "./plugins/clickable-link-plugin";
 
+declare global {
+  interface Window {
+    ReactNativeWebView: {
+      postMessage: (message: string) => void;
+    };
+  }
+}
+
+const consoleLog = (type: string, ...log: unknown[]) =>
+  window.ReactNativeWebView.postMessage(
+    JSON.stringify([{ type: "Console", data: { level: type } }, ...log]),
+  );
+
+console = {
+  ...console,
+  log: (...log) => consoleLog("log", ...log),
+  debug: (...log) => consoleLog("debug", ...log),
+  info: (...log) => consoleLog("info", ...log),
+  warn: (...log) => consoleLog("warn", ...log),
+  error: (...log) => consoleLog("error", ...log),
+};
+
+const URL_REGEX =
+  /(https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|www\.[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9]+\.[^\s]{2,}|www\.[a-zA-Z0-9]+\.[^\s]{2,})/;
+
+const EMAIL_REGEX =
+  /(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))/;
+
+const MATCHERS = [
+  createLinkMatcherWithRegExp(URL_REGEX, (text) => {
+    return text;
+  }),
+  createLinkMatcherWithRegExp(EMAIL_REGEX, (text) => {
+    return `mailto:${text}`;
+  }),
+];
+
 const placeholder = "Enter some text...";
 
 type EditorProps = {
@@ -42,12 +83,12 @@ type EditorProps = {
   initialValue?: string;
   height: number;
   width: number;
-  onClickLink: (url: string) => void;
   sync: (state: NonFunctionProperties<EditorState>) => void;
+  dom: import("expo/dom").DOMProps;
 };
 
 const editorConfig: InitialConfigType = {
-  namespace: "React.js Demo",
+  namespace: "StashNote",
   nodes,
   // Handling of errors during update
   onError(error: Error) {
@@ -66,10 +107,7 @@ function useLowerCase() {
 const Editor = forwardRef<
   ToolbarRef,
   Omit<EditorProps, "width" | "height" | "sync">
->(function RichTextEditor(
-  { setEditorState, colorScheme, initialValue, onClickLink },
-  ref,
-) {
+>(function RichTextEditor({ setEditorState, colorScheme, initialValue }, ref) {
   useLowerCase();
   return (
     <div>
@@ -84,7 +122,6 @@ const Editor = forwardRef<
               aria-autocomplete="none"
               autoCapitalize="none"
               spellCheck={false}
-              aria-autocapitalize="none"
               className={cn(
                 "resize-none relative outline-none",
                 colorScheme === "dark"
@@ -112,6 +149,7 @@ const Editor = forwardRef<
         <CheckListPlugin />
         <HistoryPlugin />
         <AutoFocusPlugin />
+        <AutoLinkPlugin matchers={MATCHERS} />
         <HashtagPlugin />
         <HorizontalRulePlugin />
         <SelectionAlwaysOnDisplay />

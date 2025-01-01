@@ -33,7 +33,7 @@ export function FormattingToolbar({ editorRef }: FormattingToolbar) {
     <Animated.View entering={SlideInDown} exiting={SlideOutDown}>
       <View className="flex-row bg-neutral-900 p-1">
         <ToolbarIcon icon="close" handlePress={cancelFormatting} />
-        <ScrollView horizontal>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <ToolbarItem
             name="isBold"
             icon="format-bold"

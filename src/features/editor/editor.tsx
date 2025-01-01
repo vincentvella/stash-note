@@ -6,11 +6,28 @@ import { FloatingToolbar } from "./toolbar/floating-toolbar";
 import { LayoutRectangle, View } from "react-native";
 import { EditorState, useToolbarState } from "./useToolbarState";
 import { NonFunctionProperties } from "./toolbar/types";
-import * as WebBrowser from "expo-web-browser";
+import { WebViewMessageEvent } from "react-native-webview";
 
 type EditorProps = {
   setEditorState: (state: string) => void;
   initialValue?: string;
+};
+
+const onMessage = (event: WebViewMessageEvent) => {
+  event.persist();
+  let dataPayload;
+  try {
+    dataPayload = JSON.parse(event.nativeEvent.data);
+  } catch (e) {}
+  const [details, ...message] = dataPayload ?? [];
+
+  if (details?.type) {
+    if (details.type === "Console") {
+      console.info(`[Webview Console]`, ...message);
+    } else {
+      console.log(dataPayload);
+    }
+  }
 };
 
 export function Editor({ setEditorState, initialValue }: EditorProps) {
@@ -22,9 +39,7 @@ export function Editor({ setEditorState, initialValue }: EditorProps) {
   function sync(state: NonFunctionProperties<EditorState>) {
     syncAll(state);
   }
-  async function onClickLink(url: string) {
-    await WebBrowser.openBrowserAsync(url);
-  }
+
   return (
     <>
       <View
@@ -34,8 +49,8 @@ export function Editor({ setEditorState, initialValue }: EditorProps) {
         {layout && (
           <RichTextEditor
             ref={ref}
+            dom={{ onMessage }}
             sync={sync}
-            onClickLink={onClickLink}
             colorScheme={colorScheme}
             initialValue={initialValueRef.current}
             setEditorState={setEditorState}

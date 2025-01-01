@@ -13,6 +13,7 @@ import {
   $isLineBreakNode,
   $isRangeSelection,
   $isRootOrShadowRoot,
+  $isTextNode,
   CAN_REDO_COMMAND,
   CAN_UNDO_COMMAND,
   COMMAND_PRIORITY_CRITICAL,
@@ -27,7 +28,7 @@ import {
 } from "lexical";
 import { $getSelectionStyleValueForProperty } from "@lexical/selection";
 import { $isCodeNode } from "@lexical/code";
-import { $isLinkNode } from "@lexical/link";
+import { $isLinkNode, $toggleLink } from "@lexical/link";
 import { $isListNode, ListNode, ListType } from "@lexical/list";
 import { $isHeadingNode } from "@lexical/rich-text";
 import {
@@ -110,6 +111,24 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
           }
         });
       },
+      setLink: (title: JSONValue, url: JSONValue) => {
+        editor.update(() => {
+          const selection = $getSelection();
+          if (selection) {
+            const node = selection.getNodes()[0].getParent();
+            if ($isLinkNode(node)) {
+              const textNode = node.getFirstChild();
+              if ($isTextNode(textNode)) {
+                textNode.setTextContent((title ?? url) as string);
+              }
+              node.setURL(url as string);
+            }
+          }
+        });
+      },
+      clearFocusedLink: () => {
+        set("focusedLink", null);
+      },
       h6: () => formatHeading(editor, blockType, "h6"),
       code: () => formatCode(editor, blockType),
       setCodeLanguage: (language: JSONValue) => {
@@ -129,9 +148,6 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
             }
           }
         });
-      },
-      clearFocusedLink: () => {
-        set("focusedLink", undefined);
       },
     }),
     [blockType, isLink],
