@@ -11,7 +11,7 @@ import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
 import { cn } from "@/src/utilities/cn";
 import { ColorScheme } from "@/src/hooks/theme/types";
-import { forwardRef } from "react";
+import { forwardRef, useEffect, useRef } from "react";
 import ToolbarPlugin, { ToolbarRef } from "./plugins/toolbar-plugin";
 import InitialValuePlugin from "./plugins/initial-value-plugin";
 import { ToolbarContext } from "./context/toolbar";
@@ -37,6 +37,7 @@ import { NonFunctionProperties } from "./toolbar/types";
 import CodeHighlightPlugin from "./plugins/code-highlighting";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { ClickableLinkPlugin } from "./plugins/clickable-link-plugin";
+import DraggableBlockPlugin from "./plugins/draggable/draggable-block-plugin";
 
 declare global {
   interface Window {
@@ -46,10 +47,23 @@ declare global {
   }
 }
 
-const consoleLog = (type: string, ...log: unknown[]) =>
+const consoleLog = (type: string, ...log: unknown[]) => {
+  var seen: unknown[] = [];
   window.ReactNativeWebView.postMessage(
-    JSON.stringify([{ type: "Console", data: { level: type } }, ...log]),
+    JSON.stringify(
+      [{ type: "Console", data: { level: type } }, ...log],
+      function (key, val) {
+        if (val != null && typeof val == "object") {
+          if (seen.indexOf(val) >= 0) {
+            return;
+          }
+          seen.push(val);
+        }
+        return val;
+      },
+    ),
   );
+};
 
 console = {
   ...console,
@@ -104,15 +118,53 @@ function useLowerCase() {
   rootElement?.setAttribute("autocapitalize", "off");
 }
 
+function touchHandler(event: any) {
+  var touch = event.changedTouches[0];
+
+  var simulatedEvent = document.createEvent("MouseEvent");
+  simulatedEvent.initMouseEvent(
+    {
+      touchstart: "mousedown",
+      touchmove: "mousemove",
+      touchend: "mouseup",
+    }[event.type as string] as string,
+    true,
+    true,
+    window,
+    1,
+    touch.screenX,
+    touch.screenY,
+    touch.clientX,
+    touch.clientY,
+    false,
+    false,
+    false,
+    false,
+    0,
+    null,
+  );
+
+  touch.target.dispatchEvent(simulatedEvent);
+  event.preventDefault();
+}
+
 const Editor = forwardRef<
   ToolbarRef,
   Omit<EditorProps, "width" | "height" | "sync">
 >(function RichTextEditor({ setEditorState, colorScheme, initialValue }, ref) {
+  const anchorElem = useRef<HTMLDivElement>(null);
   useLowerCase();
+
+  useEffect(() => {
+    document.addEventListener("touchstart", touchHandler, true);
+    document.addEventListener("touchmove", touchHandler, true);
+    document.addEventListener("touchend", touchHandler, true);
+    document.addEventListener("touchcancel", touchHandler, true);
+  }, []);
   return (
     <div>
       <ToolbarPlugin ref={ref} />
-      <div className="relative m-1">
+      <div className="relative m-1" ref={anchorElem}>
         <RichTextPlugin
           contentEditable={
             <ContentEditable
@@ -123,7 +175,7 @@ const Editor = forwardRef<
               autoCapitalize="none"
               spellCheck={false}
               className={cn(
-                "resize-none relative outline-none",
+                "resize-none relative outline-none ml-8",
                 colorScheme === "dark"
                   ? "text-white caret-white"
                   : "text-black caret-black",
@@ -156,6 +208,9 @@ const Editor = forwardRef<
         <TablePlugin />
         <ClearEditorPlugin />
         <ClickableLinkPlugin />
+        {anchorElem.current && (
+          <DraggableBlockPlugin anchorElem={anchorElem.current} />
+        )}
         <LinkPlugin />
         <CodeHighlightPlugin />
         <InitialValuePlugin initialValue={initialValue} />
