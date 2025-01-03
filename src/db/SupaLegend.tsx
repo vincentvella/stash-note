@@ -5,12 +5,12 @@ import { syncedSupabase } from "@legendapp/state/sync-plugins/supabase";
 import "react-native-get-random-values";
 import { v4 as uuidv4 } from "uuid";
 import { configureSynced } from "@legendapp/state/sync";
-import { observablePersistAsyncStorage } from "@legendapp/state/persist-plugins/async-storage";
 import { usePreventRemove } from "@react-navigation/native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Alert } from "react-native";
 import { useNavigation } from "expo-router";
 import { LargeSecureStore } from "../auth/secure-store";
+import { persistence } from "./persistence";
+import { getDeviceId } from "@/lib/registration/device-id";
 
 export const supabase = createClient<Database>(
   process.env.EXPO_PUBLIC_SUPABASE_URL ?? "",
@@ -30,11 +30,8 @@ const generateId = () => uuidv4();
 
 // Create a configured sync function
 const customSynced = configureSynced(syncedSupabase, {
-  // Use React Native Async Storage
   persist: {
-    plugin: observablePersistAsyncStorage({
-      AsyncStorage,
-    }),
+    plugin: persistence,
   },
   generateId,
   supabase,
@@ -71,6 +68,7 @@ export function createDraft(userId: string | undefined, parentId?: string) {
     draft: true,
     parent_id: parentId,
     user_id: userId,
+    last_updated_device: getDeviceId(),
   });
   return id;
 }
@@ -139,6 +137,7 @@ export function updateNoteField(
   value: string,
 ) {
   notes$[id][field].set(value);
+  notes$[id].last_updated_device.set(getDeviceId());
 }
 
 export function convertToNote(id: string) {

@@ -39,6 +39,7 @@ export type Database = {
           created_at: string | null
           draft: boolean | null
           id: string
+          last_updated_device: string | null
           parent_id: string | null
           text: string | null
           title: string | null
@@ -49,6 +50,7 @@ export type Database = {
           created_at?: string | null
           draft?: boolean | null
           id?: string
+          last_updated_device?: string | null
           parent_id?: string | null
           text?: string | null
           title?: string | null
@@ -59,6 +61,7 @@ export type Database = {
           created_at?: string | null
           draft?: boolean | null
           id?: string
+          last_updated_device?: string | null
           parent_id?: string | null
           text?: string | null
           title?: string | null

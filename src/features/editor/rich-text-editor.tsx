@@ -11,10 +11,9 @@ import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
 import { cn } from "@/src/utilities/cn";
 import { ColorScheme } from "@/src/hooks/theme/types";
-import { forwardRef, useEffect, useRef } from "react";
+import { forwardRef, useRef } from "react";
 import ToolbarPlugin, { ToolbarRef } from "./plugins/toolbar-plugin";
-import InitialValuePlugin from "./plugins/initial-value-plugin";
-import { ToolbarContext } from "./context/toolbar";
+import { ToolbarSync } from "./context/toolbar";
 import { CheckListPlugin } from "@lexical/react/LexicalCheckListPlugin";
 import { ListPlugin } from "@lexical/react/LexicalListPlugin";
 import { LinkPlugin } from "@lexical/react/LexicalLinkPlugin";
@@ -38,41 +37,9 @@ import CodeHighlightPlugin from "./plugins/code-highlighting";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { ClickableLinkPlugin } from "./plugins/clickable-link-plugin";
 import DraggableBlockPlugin from "./plugins/draggable/draggable-block-plugin";
-
-declare global {
-  interface Window {
-    ReactNativeWebView: {
-      postMessage: (message: string) => void;
-    };
-  }
-}
-
-const consoleLog = (type: string, ...log: unknown[]) => {
-  var seen: unknown[] = [];
-  window.ReactNativeWebView.postMessage(
-    JSON.stringify(
-      [{ type: "Console", data: { level: type } }, ...log],
-      function (key, val) {
-        if (val != null && typeof val == "object") {
-          if (seen.indexOf(val) >= 0) {
-            return;
-          }
-          seen.push(val);
-        }
-        return val;
-      },
-    ),
-  );
-};
-
-console = {
-  ...console,
-  log: (...log) => consoleLog("log", ...log),
-  debug: (...log) => consoleLog("debug", ...log),
-  info: (...log) => consoleLog("info", ...log),
-  warn: (...log) => consoleLog("warn", ...log),
-  error: (...log) => consoleLog("error", ...log),
-};
+import SynchronizedStatePlugin from "./plugins/synchronized-state-plugin";
+import { useConsolePatch } from "./utils/useConsolePatch";
+import { IS_DOM } from "expo/dom";
 
 const URL_REGEX =
   /(https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|www\.[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9]+\.[^\s]{2,}|www\.[a-zA-Z0-9]+\.[^\s]{2,})/;
@@ -94,9 +61,12 @@ const placeholder = "Enter some text...";
 type EditorProps = {
   setEditorState: (state: string) => void;
   colorScheme: ColorScheme;
-  initialValue?: string;
+  value?: string;
+  lastUpdatedDevice: string | null;
+  currentDeviceId: string;
   height: number;
   width: number;
+  platform: string;
   sync: (state: NonFunctionProperties<EditorState>) => void;
   dom: import("expo/dom").DOMProps;
 };
@@ -118,49 +88,16 @@ function useLowerCase() {
   rootElement?.setAttribute("autocapitalize", "off");
 }
 
-function touchHandler(event: any) {
-  var touch = event.changedTouches[0];
-
-  var simulatedEvent = document.createEvent("MouseEvent");
-  simulatedEvent.initMouseEvent(
-    {
-      touchstart: "mousedown",
-      touchmove: "mousemove",
-      touchend: "mouseup",
-    }[event.type as string] as string,
-    true,
-    true,
-    window,
-    1,
-    touch.screenX,
-    touch.screenY,
-    touch.clientX,
-    touch.clientY,
-    false,
-    false,
-    false,
-    false,
-    0,
-    null,
-  );
-
-  touch.target.dispatchEvent(simulatedEvent);
-  event.preventDefault();
-}
-
 const Editor = forwardRef<
   ToolbarRef,
   Omit<EditorProps, "width" | "height" | "sync">
->(function RichTextEditor({ setEditorState, colorScheme, initialValue }, ref) {
+>(function RichTextEditor(
+  { setEditorState, colorScheme, value, lastUpdatedDevice, currentDeviceId },
+  ref,
+) {
   const anchorElem = useRef<HTMLDivElement>(null);
+  useConsolePatch();
   useLowerCase();
-
-  useEffect(() => {
-    document.addEventListener("touchstart", touchHandler, true);
-    document.addEventListener("touchmove", touchHandler, true);
-    document.addEventListener("touchend", touchHandler, true);
-    document.addEventListener("touchcancel", touchHandler, true);
-  }, []);
   return (
     <div>
       <ToolbarPlugin ref={ref} />
@@ -175,14 +112,20 @@ const Editor = forwardRef<
               autoCapitalize="none"
               spellCheck={false}
               className={cn(
-                "resize-none relative outline-none ml-8",
+                "resize-none relative outline-none",
                 colorScheme === "dark"
                   ? "text-white caret-white"
                   : "text-black caret-black",
+                !IS_DOM && "pl-8",
               )}
               aria-placeholder={placeholder}
               placeholder={
-                <div className="color-neutral-800 dark:color-neutral-300 overflow-hidden absolute top-0 left-1 select-none inline-block pointer-events-none">
+                <div
+                  className={cn(
+                    "color-neutral-800 dark:color-neutral-300 overflow-hidden absolute top-0 left-1 select-none inline-block pointer-events-none",
+                    !IS_DOM && "pl-8",
+                  )}
+                >
                   {placeholder}
                 </div>
               }
@@ -191,8 +134,10 @@ const Editor = forwardRef<
           ErrorBoundary={LexicalErrorBoundary}
         />
         <OnChangePlugin
-          onChange={(editorState) => {
-            setEditorState(JSON.stringify(editorState.toJSON()));
+          onChange={(editorState, _, tags) => {
+            if (!tags.has("sync") && !tags.has("initial")) {
+              setEditorState(JSON.stringify(editorState.toJSON()));
+            }
           }}
           ignoreHistoryMergeTagChange
           ignoreSelectionChange
@@ -208,12 +153,18 @@ const Editor = forwardRef<
         <TablePlugin />
         <ClearEditorPlugin />
         <ClickableLinkPlugin />
-        {anchorElem.current && (
-          <DraggableBlockPlugin anchorElem={anchorElem.current} />
+        {!IS_DOM && (
+          <DraggableBlockPlugin
+            anchorElem={anchorElem.current ?? document.body}
+          />
         )}
         <LinkPlugin />
         <CodeHighlightPlugin />
-        <InitialValuePlugin initialValue={initialValue} />
+        <SynchronizedStatePlugin
+          value={value}
+          lastUpdatedDevice={lastUpdatedDevice}
+          currentDeviceId={currentDeviceId}
+        />
       </div>
     </div>
   );
@@ -226,9 +177,8 @@ export default forwardRef<ToolbarRef, EditorProps>(function RichTextEditor(
   return (
     <div className={cn(colorScheme, "w-full")} style={{ height, width }}>
       <LexicalComposer initialConfig={editorConfig}>
-        <ToolbarContext sync={sync}>
-          <Editor ref={ref} {...props} colorScheme={colorScheme} />
-        </ToolbarContext>
+        <ToolbarSync sync={sync} />
+        <Editor ref={ref} {...props} colorScheme={colorScheme} />
       </LexicalComposer>
     </div>
   );

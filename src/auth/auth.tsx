@@ -1,4 +1,4 @@
-import { View, AppState } from "react-native";
+import { View, AppState, Platform } from "react-native";
 import { supabase } from "@/src/db/SupaLegend";
 import Icon from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
@@ -82,6 +82,10 @@ export default function Auth() {
   }
 
   async function handleGoogleSignIn() {
+    if (Platform.OS === "web") {
+      await performOAuth("google");
+      return;
+    }
     try {
       await GoogleSignin.hasPlayServices();
       const userInfo = await GoogleSignin.signIn();

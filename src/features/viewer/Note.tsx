@@ -15,6 +15,7 @@ import { TextInput, TextInputType } from "../core/text-input";
 import { Editor } from "../editor/editor";
 import { useToolbarState } from "../editor/useToolbarState";
 import { useExternalEditorStore } from "../editor/useExternalEditorStore";
+import { getDeviceId } from "@/lib/registration/device-id";
 
 type NoteProps = {
   id: string;
@@ -68,12 +69,6 @@ const Note: React.FC<NoteProps> = observer(({ id }) => {
   const titleRef = useRef<TextInputType>(null);
 
   useEffect(() => {
-    if (titleRef.current) {
-      titleRef.current?.setNativeProps({ text: note?.title });
-    }
-  }, []);
-
-  useEffect(() => {
     if (!editingTitle) {
       titleRef.current?.blur();
     }
@@ -101,6 +96,7 @@ const Note: React.FC<NoteProps> = observer(({ id }) => {
           onFocus={setEditingTitle}
           onBlur={onTitleBlur}
           editable={!!id}
+          value={note.title ?? ""}
           onChangeText={setTitle}
           placeholder="Title"
         />
@@ -125,7 +121,12 @@ const Note: React.FC<NoteProps> = observer(({ id }) => {
         ))}
       </ScrollView>
       <View className="flex-row bg-neutral-600 dark:bg-neutral-50 opacity-25 h-[1px]" />
-      <Editor setEditorState={setText} initialValue={note?.text ?? undefined} />
+      <Editor
+        setEditorState={setText}
+        lastUpdatedDevice={note.last_updated_device}
+        currentDeviceId={getDeviceId()}
+        value={note?.text ?? undefined}
+      />
     </View>
   );
 });

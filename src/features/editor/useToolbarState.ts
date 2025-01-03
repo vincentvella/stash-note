@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { ElementFormatType } from "lexical";
 import { NonFunctionProperties } from "./toolbar/types";
+import { Platform } from "react-native";
 
 export const MIN_ALLOWED_FONT_SIZE = 8;
 export const MAX_ALLOWED_FONT_SIZE = 72;
@@ -105,7 +106,14 @@ const INITIAL_TOOLBAR_STATE: NonFunctionProperties<EditorState> = {
 
 export const useToolbarState = create<EditorState>()((set) => ({
   ...INITIAL_TOOLBAR_STATE,
-  set: (key, value) => set({ [key]: value }),
-  syncAll: (state) => set(state),
+  set: (key, value) => {
+    set({ [key]: value });
+  },
+  syncAll: (state) => {
+    // Only need to sync when used within a webview
+    if (Platform.OS === "ios" || Platform.OS === "android") {
+      set(state);
+    }
+  },
   reset: () => set(INITIAL_TOOLBAR_STATE),
 }));

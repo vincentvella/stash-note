@@ -3,14 +3,16 @@ import { useRef, useState } from "react";
 import RichTextEditor from "./rich-text-editor";
 import { ToolbarRef } from "./plugins/toolbar-plugin";
 import { FloatingToolbar } from "./toolbar/floating-toolbar";
-import { LayoutRectangle, View } from "react-native";
+import { LayoutRectangle, Platform, View } from "react-native";
 import { EditorState, useToolbarState } from "./useToolbarState";
 import { NonFunctionProperties } from "./toolbar/types";
 import { WebViewMessageEvent } from "react-native-webview";
 
 type EditorProps = {
   setEditorState: (state: string) => void;
-  initialValue?: string;
+  value?: string;
+  lastUpdatedDevice: string | null;
+  currentDeviceId: string;
 };
 
 const onMessage = (event: WebViewMessageEvent) => {
@@ -30,8 +32,12 @@ const onMessage = (event: WebViewMessageEvent) => {
   }
 };
 
-export function Editor({ setEditorState, initialValue }: EditorProps) {
-  const initialValueRef = useRef<string | undefined>(initialValue);
+export function Editor({
+  setEditorState,
+  value,
+  lastUpdatedDevice,
+  currentDeviceId,
+}: EditorProps) {
   const ref = useRef<ToolbarRef>(null);
   const { colorScheme } = useTheme();
   const [layout, setLayout] = useState<LayoutRectangle>();
@@ -52,8 +58,11 @@ export function Editor({ setEditorState, initialValue }: EditorProps) {
             dom={{ onMessage }}
             sync={sync}
             colorScheme={colorScheme}
-            initialValue={initialValueRef.current}
+            value={value}
             setEditorState={setEditorState}
+            lastUpdatedDevice={lastUpdatedDevice}
+            currentDeviceId={currentDeviceId}
+            platform={Platform.OS}
             width={layout.width}
             height={layout.height}
           />

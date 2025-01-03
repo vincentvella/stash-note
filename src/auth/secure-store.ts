@@ -1,12 +1,13 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import * as aesjs from "aes-js";
 import "react-native-get-random-values";
+import { SupportedStorage } from "@supabase/supabase-js";
+import { storage } from "@/lib/storage";
 
 // As Expo's SecureStore does not support values larger than 2048
 // bytes, an AES-256 key is generated and stored in SecureStore, while
 // it is used to encrypt/decrypt values stored in AsyncStorage.
-export class LargeSecureStore {
+export class LargeSecureStore implements SupportedStorage {
   private async _encrypt(key: string, value: string) {
     const encryptionKey = crypto.getRandomValues(new Uint8Array(256 / 8));
 
@@ -40,22 +41,21 @@ export class LargeSecureStore {
   }
 
   async getItem(key: string) {
-    const encrypted = await AsyncStorage.getItem(key);
+    const encrypted = storage.getString(key);
     if (!encrypted) {
-      return encrypted;
+      return encrypted ?? null;
     }
 
     return await this._decrypt(key, encrypted);
   }
 
   async removeItem(key: string) {
-    await AsyncStorage.removeItem(key);
+    storage.delete(key);
     await SecureStore.deleteItemAsync(key);
   }
 
   async setItem(key: string, value: string) {
     const encrypted = await this._encrypt(key, value);
-
-    await AsyncStorage.setItem(key, encrypted);
+    storage.set(key, encrypted);
   }
 }

@@ -27,6 +27,7 @@ const config: ExpoConfig = {
   icon: "https://icon-builder.vellapps.com/icon?color=%230369a1&emoji=1f5d2",
   backgroundColor: "#0369a1",
   userInterfaceStyle: "automatic",
+  newArchEnabled: true,
   web: {
     bundler: "metro",
     favicon:

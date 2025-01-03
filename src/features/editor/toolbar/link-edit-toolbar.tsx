@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import Icon from "@expo/vector-icons/Ionicons";
 import * as WebBrowser from "expo-web-browser";
-import { BlurView } from "@react-native-community/blur";
+import { BlurView } from "expo-blur";
 import { z } from "zod";
 import { TextInput } from "../../core/text-input";
 import { useState } from "react";
@@ -168,10 +168,10 @@ export function LinkEditToolbar({ editorRef }: LinkEditToolbarProps) {
         exiting={FadeOut}
       >
         <BlurView
-          style={styles.absolute}
-          blurType="light"
-          blurAmount={10}
-          reducedTransparencyFallbackColor="white"
+          style={StyleSheet.absoluteFillObject}
+          tint="light"
+          intensity={30}
+          experimentalBlurMethod="dimezisBlurView"
         />
         <View className="bg-neutral-900 p-4 m-4">
           {isEditing ? (
@@ -201,12 +201,5 @@ const styles = StyleSheet.create({
   animatedContainer: {
     flex: 1,
     justifyContent: "center",
-  },
-  absolute: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    bottom: 0,
-    right: 0,
   },
 });

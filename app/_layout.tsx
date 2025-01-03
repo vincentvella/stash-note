@@ -26,6 +26,9 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SessionProvider, useMaybeSession } from "@/src/auth/session-context";
 import { PortalHost } from "@rn-primitives/portal";
 import { KeyboardProvider } from "react-native-keyboard-controller";
+import { registerDevice } from "@/lib/registration/device-id";
+
+registerDevice();
 
 SplashScreen.preventAutoHideAsync();
 
