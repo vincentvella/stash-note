@@ -84,6 +84,13 @@ const config: ExpoConfig = {
         iosUrlScheme: process.env.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME,
       },
     ],
+    [
+      "expo-image-picker",
+      {
+        photosPermission:
+          "The app needs access to your photos to let you add images to notes.",
+      },
+    ],
   ],
   extra: {
     eas: {

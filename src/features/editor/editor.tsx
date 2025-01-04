@@ -1,12 +1,19 @@
 import { useTheme } from "@/src/hooks/theme/ThemeContext";
 import { useRef, useState } from "react";
-import RichTextEditor from "./lexical-editor";
+import LexicalEditor from "./lexical-editor";
 import { ToolbarRef } from "./plugins/toolbar-plugin";
 import { FloatingToolbar } from "./external/floating-toolbar";
-import { LayoutRectangle, Platform, View } from "react-native";
+import {
+  ActivityIndicator,
+  LayoutRectangle,
+  Platform,
+  View,
+} from "react-native";
 import { EditorState, useToolbarState } from "./useToolbarState";
 import { NonFunctionProperties } from "./external/types";
 import { WebViewMessageEvent } from "react-native-webview";
+import { Text } from "../core/text";
+import { supabase } from "@/src/db/SupaLegend";
 
 type EditorProps = {
   setEditorState: (state: string) => void;
@@ -46,6 +53,14 @@ export function Editor({
     syncAll(state);
   }
 
+  async function handleImageDelete(url: string) {
+    const file = url.replace(
+      `${process.env.EXPO_PUBLIC_SUPABASE_URL}/storage/v1/object/public/note_images/`,
+      "",
+    );
+    await supabase.storage.from("note_images").remove([file]);
+  }
+
   return (
     <>
       <View
@@ -53,13 +68,14 @@ export function Editor({
         onLayout={(e) => setLayout(e.nativeEvent.layout)}
       >
         {layout && (
-          <RichTextEditor
+          <LexicalEditor
             ref={ref}
             dom={{ onMessage }}
             sync={sync}
             colorScheme={colorScheme}
             value={value}
             setEditorState={setEditorState}
+            handleImageDelete={handleImageDelete}
             lastUpdatedDevice={lastUpdatedDevice}
             currentDeviceId={currentDeviceId}
             platform={Platform.OS}

@@ -9,6 +9,7 @@ import { OverflowNode } from "@lexical/overflow";
 import { HorizontalRuleNode } from "@lexical/react/LexicalHorizontalRuleNode";
 import { HeadingNode, QuoteNode } from "@lexical/rich-text";
 import { TableCellNode, TableNode, TableRowNode } from "@lexical/table";
+import { ImageNode } from "../nodes/image-node";
 
 export const nodes: Array<Klass<LexicalNode>> = [
   HeadingNode,
@@ -26,4 +27,5 @@ export const nodes: Array<Klass<LexicalNode>> = [
   OverflowNode,
   HorizontalRuleNode,
   MarkNode,
+  ImageNode,
 ];

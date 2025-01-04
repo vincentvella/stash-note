@@ -11,7 +11,7 @@ import { ContentEditable } from "@lexical/react/LexicalContentEditable";
 import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
 import { cn } from "@/src/utilities/cn";
 import { ColorScheme } from "@/src/hooks/theme/types";
-import { forwardRef, useRef } from "react";
+import { forwardRef, useEffect, useRef } from "react";
 import ToolbarPlugin, { ToolbarRef } from "./plugins/toolbar-plugin";
 import { ToolbarSync } from "./toolbar-sync";
 import { CheckListPlugin } from "@lexical/react/LexicalCheckListPlugin";
@@ -40,6 +40,8 @@ import DraggableBlockPlugin from "./plugins/draggable/draggable-block-plugin";
 import SynchronizedStatePlugin from "./plugins/synchronized-state-plugin";
 import { useConsolePatch } from "./utils/useConsolePatch";
 import { IS_DOM } from "expo/dom";
+import ImagesPlugin from "./plugins/image-plugin";
+import { CustomHandlerCtxProvider } from "./context/custom-event-ctx";
 
 const URL_REGEX =
   /(https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|www\.[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9]+\.[^\s]{2,}|www\.[a-zA-Z0-9]+\.[^\s]{2,})/;
@@ -68,6 +70,7 @@ type EditorProps = {
   width: number;
   platform: string;
   sync: (state: NonFunctionProperties<EditorState>) => void;
+  handleImageDelete: (url: string) => void;
   dom: import("expo/dom").DOMProps;
 };
 
@@ -90,7 +93,7 @@ function useLowerCase() {
 
 const Editor = forwardRef<
   ToolbarRef,
-  Omit<EditorProps, "width" | "height" | "sync">
+  Omit<EditorProps, "width" | "height" | "sync" | "handleImageDelete">
 >(function RichTextEditor(
   { setEditorState, colorScheme, value, lastUpdatedDevice, currentDeviceId },
   ref,
@@ -98,6 +101,7 @@ const Editor = forwardRef<
   const anchorElem = useRef<HTMLDivElement>(null);
   useConsolePatch();
   useLowerCase();
+
   return (
     <div>
       <ToolbarPlugin ref={ref} />
@@ -144,7 +148,6 @@ const Editor = forwardRef<
         />
         <ListPlugin />
         <CheckListPlugin />
-        <HistoryPlugin />
         <AutoFocusPlugin />
         <AutoLinkPlugin matchers={MATCHERS} />
         <HashtagPlugin />
@@ -152,6 +155,7 @@ const Editor = forwardRef<
         <SelectionAlwaysOnDisplay />
         <TablePlugin />
         <ClearEditorPlugin />
+        <ImagesPlugin />
         <ClickableLinkPlugin />
         {!IS_DOM && (
           <DraggableBlockPlugin
@@ -171,13 +175,25 @@ const Editor = forwardRef<
 });
 
 const LexicalEditor = forwardRef<ToolbarRef, EditorProps>(
-  function RichTextEditor({ width, height, sync, colorScheme, ...props }, ref) {
+  function RichTextEditor(
+    { width, height, sync, colorScheme, handleImageDelete, ...props },
+    ref,
+  ) {
     return (
-      <div className={cn(colorScheme, "w-full")} style={{ height, width }}>
-        <LexicalComposer initialConfig={editorConfig}>
-          <ToolbarSync sync={sync} />
-          <Editor ref={ref} {...props} colorScheme={colorScheme} />
-        </LexicalComposer>
+      <div
+        className={cn(
+          colorScheme,
+          "w-full h-full",
+          !IS_DOM && "overflow-scroll",
+        )}
+        style={{ height, width }}
+      >
+        <CustomHandlerCtxProvider handleImageDelete={handleImageDelete}>
+          <LexicalComposer initialConfig={editorConfig}>
+            <ToolbarSync sync={sync} />
+            <Editor ref={ref} {...props} colorScheme={colorScheme} />
+          </LexicalComposer>
+        </CustomHandlerCtxProvider>
       </div>
     );
   },

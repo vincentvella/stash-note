@@ -1,10 +1,3 @@
-/**
- * Copyright (c) Meta Platforms, Inc. and affiliates.
- *
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
- *
- */
 import "../styles.css";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import {
@@ -14,21 +7,21 @@ import {
   $isRangeSelection,
   $isRootOrShadowRoot,
   $isTextNode,
-  CAN_REDO_COMMAND,
-  CAN_UNDO_COMMAND,
   COMMAND_PRIORITY_CRITICAL,
   FORMAT_ELEMENT_COMMAND,
   FORMAT_TEXT_COMMAND,
   INDENT_CONTENT_COMMAND,
   NodeKey,
   OUTDENT_CONTENT_COMMAND,
-  REDO_COMMAND,
   SELECTION_CHANGE_COMMAND,
-  UNDO_COMMAND,
 } from "lexical";
+import {
+  INSERT_IMAGE_COMMAND,
+  InsertImagePayload,
+} from "../plugins/image-plugin";
 import { $getSelectionStyleValueForProperty } from "@lexical/selection";
 import { $isCodeNode } from "@lexical/code";
-import { $isLinkNode, $toggleLink } from "@lexical/link";
+import { $isLinkNode } from "@lexical/link";
 import { $isListNode, ListNode, ListType } from "@lexical/list";
 import { $isHeadingNode } from "@lexical/rich-text";
 import {
@@ -46,8 +39,6 @@ import { blockTypeToBlockName, useToolbarState } from "../useToolbarState";
 import { JSONValue } from "expo/build/dom/dom.types";
 
 export interface ToolbarRef extends DOMImperativeFactory {
-  undo: () => void;
-  redo: () => void;
   bold: () => void;
   italic: () => void;
   underline: () => void;
@@ -57,6 +48,20 @@ export interface ToolbarRef extends DOMImperativeFactory {
   alignRight: () => void;
   justify: () => void;
   bulletedList: () => void;
+  indent: () => void;
+  outdent: () => void;
+  h1: () => void;
+  h2: () => void;
+  h3: () => void;
+  h4: () => void;
+  h5: () => void;
+  link: () => void;
+  setLink: (title: JSONValue, url: JSONValue) => void;
+  clearFocusedLink: () => void;
+  h6: () => void;
+  code: () => void;
+  setCodeLanguage: (language: JSONValue) => void;
+  addImage: (src: JSONValue) => void;
 }
 
 type ToolbarProps = {};
@@ -73,11 +78,9 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
   const set = useToolbarState((state) => state.set);
   const blockType = useToolbarState((state) => state.blockType);
   const isLink = useToolbarState((state) => state.isLink);
-  useDOMImperativeHandle(
+  useDOMImperativeHandle<ToolbarRef>(
     ref,
     () => ({
-      undo: () => editor.dispatchCommand(UNDO_COMMAND, undefined),
-      redo: () => editor.dispatchCommand(REDO_COMMAND, undefined),
       bold: () => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold"),
       italic: () => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic"),
       underline: () => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline"),
@@ -147,6 +150,11 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
               }
             }
           }
+        });
+      },
+      addImage: (src) => {
+        editor.dispatchCommand(INSERT_IMAGE_COMMAND, {
+          src: src as string,
         });
       },
     }),
@@ -294,38 +302,9 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
           $updateToolbar();
         });
       }),
-      editor.registerCommand<boolean>(
-        CAN_UNDO_COMMAND,
-        (payload) => {
-          set("canUndo", payload);
-          return false;
-        },
-        COMMAND_PRIORITY_CRITICAL,
-      ),
-      editor.registerCommand<boolean>(
-        CAN_REDO_COMMAND,
-        (payload) => {
-          set("canRedo", payload);
-          return false;
-        },
-        COMMAND_PRIORITY_CRITICAL,
-      ),
     );
   }, [$updateToolbar, editor]);
 
-  // const insertLink = useCallback(() => {
-  //   if (!toolbarState.isLink) {
-  //     setIsLinkEditMode(true);
-  //     activeEditor.dispatchCommand(
-  //       TOGGLE_LINK_COMMAND,
-  //       sanitizeUrl("https://"),
-  //     );
-  //   } else {
-  //     setIsLinkEditMode(false);
-  //     activeEditor.dispatchCommand(TOGGLE_LINK_COMMAND, null);
-  //   }
-  // }, [activeEditor, setIsLinkEditMode, toolbarState.isLink]);
-  //
   // const insertGifOnClick = (payload: InsertImagePayload) => {
   //   activeEditor.dispatchCommand(INSERT_IMAGE_COMMAND, payload);
   // };
