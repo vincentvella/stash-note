@@ -41,7 +41,7 @@ import { TOGGLE_LINK_COMMAND } from "@lexical/link";
 import { forwardRef, useCallback, useEffect, useState } from "react";
 import { DOMImperativeFactory, useDOMImperativeHandle } from "expo/dom";
 import { getSelectedNode } from "../utils/getSelectedNode";
-import { formatBulletList, formatCode, formatHeading } from "../toolbar/utils";
+import { formatBulletList, formatCode, formatHeading } from "../external/utils";
 import { blockTypeToBlockName, useToolbarState } from "../useToolbarState";
 import { JSONValue } from "expo/build/dom/dom.types";
 

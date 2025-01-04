@@ -4,12 +4,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { EditorState, useToolbarState } from "../useToolbarState";
-import { ToolbarRef } from "../plugins/toolbar-plugin";
+import { EditorState, useToolbarState } from "../../useToolbarState";
+import { ToolbarRef } from "../../plugins/toolbar-plugin";
 import { runOnJS } from "react-native-reanimated";
 import { useKeyboardHandler } from "react-native-keyboard-controller";
 import { useState } from "react";
-import { ToolbarIcon } from "./toolbar-item";
+import { ToolbarIcon } from "../toolbar-item";
 
 function getCurrentAlignment(state: EditorState["elementFormat"]) {
   switch (state) {

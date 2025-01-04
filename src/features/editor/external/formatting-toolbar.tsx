@@ -1,4 +1,4 @@
-import { useExternalEditorStore } from "../useExternalEditorStore";
+import { useExternalEditorStore } from "./useExternalEditorStore";
 import { ToolbarProps } from "./types";
 import Animated, {
   Easing,
@@ -12,12 +12,11 @@ import Animated, {
 } from "react-native-reanimated";
 import { ScrollView, View } from "react-native";
 import { ToolbarIcon, ToolbarItem } from "./toolbar-item";
-import { AlignmentDropdown } from "./alignment-dropdown";
+import { AlignmentDropdown } from "./popups/alignment-poppup";
 import Button from "../../core/button";
 import { Text } from "../../core/text";
 import { useToolbarState } from "../useToolbarState";
 import { useEffect } from "react";
-import { Toolbar } from "./toolbar";
 
 interface FormattingToolbar extends ToolbarProps {}
 

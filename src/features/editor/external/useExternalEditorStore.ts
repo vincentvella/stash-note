@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { NonFunctionProperties } from "./toolbar/types";
+import { NonFunctionProperties } from "./external/types";
 
 interface ExternalEditorState {
   isFormatting: boolean;

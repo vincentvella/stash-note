@@ -1,6 +1,6 @@
 import React, { PropsWithChildren, useEffect } from "react";
-import { EditorState, useToolbarState } from "../useToolbarState";
-import { NonFunctionProperties } from "../toolbar/types";
+import { EditorState, useToolbarState } from "./useToolbarState";
+import { NonFunctionProperties } from "./external/types";
 
 type ToolbarContextProps = PropsWithChildren<{
   sync: (state: NonFunctionProperties<EditorState>) => void;

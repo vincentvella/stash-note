@@ -4,12 +4,12 @@ import Icon from "@expo/vector-icons/Ionicons";
 import * as WebBrowser from "expo-web-browser";
 import { BlurView } from "expo-blur";
 import { z } from "zod";
-import { TextInput } from "../../core/text-input";
+import { TextInput } from "../../../core/text-input";
 import { useState } from "react";
-import { Text } from "../../core/text";
-import Button from "../../core/button";
-import { useToolbarState } from "../useToolbarState";
-import { ToolbarProps } from "./types";
+import { Text } from "../../../core/text";
+import Button from "../../../core/button";
+import { useToolbarState } from "../../useToolbarState";
+import { ToolbarProps } from "../types";
 import { useIconColor } from "@/src/hooks/theme/useIconColor";
 import { cn } from "@/src/utilities/cn";
 

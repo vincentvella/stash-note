@@ -1,12 +1,12 @@
 import { CODE_LANGUAGE_FRIENDLY_NAME_MAP } from "@lexical/code";
-import { Text } from "../../core/text";
+import { Text } from "../../../core/text";
 import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
-import { ToolbarIcon } from "./toolbar-item";
+import { ToolbarIcon } from "../toolbar-item";
 import { ScrollView } from "react-native-gesture-handler";
-import Button from "../../core/button";
+import Button from "../../../core/button";
 import { useExternalEditorStore } from "../useExternalEditorStore";
 import { View } from "react-native";
-import { ToolbarProps } from "./types";
+import { ToolbarProps } from "../types";
 
 export function LanguageSelector({ editorRef }: ToolbarProps) {
   const isSelectingLanguage = useExternalEditorStore(

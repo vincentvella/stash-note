@@ -1,11 +1,11 @@
 import { useTheme } from "@/src/hooks/theme/ThemeContext";
 import { useRef, useState } from "react";
-import RichTextEditor from "./rich-text-editor";
+import RichTextEditor from "./lexical-editor";
 import { ToolbarRef } from "./plugins/toolbar-plugin";
-import { FloatingToolbar } from "./toolbar/floating-toolbar";
+import { FloatingToolbar } from "./external/floating-toolbar";
 import { LayoutRectangle, Platform, View } from "react-native";
 import { EditorState, useToolbarState } from "./useToolbarState";
-import { NonFunctionProperties } from "./toolbar/types";
+import { NonFunctionProperties } from "./external/types";
 import { WebViewMessageEvent } from "react-native-webview";
 
 type EditorProps = {

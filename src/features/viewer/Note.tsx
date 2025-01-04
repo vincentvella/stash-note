@@ -14,7 +14,7 @@ import { useIconColor } from "@/src/hooks/theme/useIconColor";
 import { TextInput, TextInputType } from "../core/text-input";
 import { Editor } from "../editor/editor";
 import { useToolbarState } from "../editor/useToolbarState";
-import { useExternalEditorStore } from "../editor/useExternalEditorStore";
+import { useExternalEditorStore } from "../editor/external/useExternalEditorStore";
 import { getDeviceId } from "@/lib/registration/device-id";
 
 type NoteProps = {

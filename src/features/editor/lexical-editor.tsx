@@ -13,7 +13,7 @@ import { cn } from "@/src/utilities/cn";
 import { ColorScheme } from "@/src/hooks/theme/types";
 import { forwardRef, useRef } from "react";
 import ToolbarPlugin, { ToolbarRef } from "./plugins/toolbar-plugin";
-import { ToolbarSync } from "./context/toolbar";
+import { ToolbarSync } from "./toolbar-sync";
 import { CheckListPlugin } from "@lexical/react/LexicalCheckListPlugin";
 import { ListPlugin } from "@lexical/react/LexicalListPlugin";
 import { LinkPlugin } from "@lexical/react/LexicalLinkPlugin";
@@ -29,10 +29,10 @@ import {
 } from "@lexical/react/LexicalAutoLinkPlugin";
 import { TablePlugin } from "@lexical/react/LexicalTablePlugin";
 import { ClearEditorPlugin } from "@lexical/react/LexicalClearEditorPlugin";
-import theme from "./theme";
-import { nodes } from "./nodes";
+import theme from "./constants/theme";
+import { nodes } from "./constants/nodes";
 import { EditorState } from "./useToolbarState";
-import { NonFunctionProperties } from "./toolbar/types";
+import { NonFunctionProperties } from "./external/types";
 import CodeHighlightPlugin from "./plugins/code-highlighting";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { ClickableLinkPlugin } from "./plugins/clickable-link-plugin";
@@ -170,16 +170,19 @@ const Editor = forwardRef<
   );
 });
 
-export default forwardRef<ToolbarRef, EditorProps>(function RichTextEditor(
-  { width, height, sync, colorScheme, ...props },
-  ref,
-) {
-  return (
-    <div className={cn(colorScheme, "w-full")} style={{ height, width }}>
-      <LexicalComposer initialConfig={editorConfig}>
-        <ToolbarSync sync={sync} />
-        <Editor ref={ref} {...props} colorScheme={colorScheme} />
-      </LexicalComposer>
-    </div>
-  );
-});
+const LexicalEditor = forwardRef<ToolbarRef, EditorProps>(
+  function RichTextEditor({ width, height, sync, colorScheme, ...props }, ref) {
+    return (
+      <div className={cn(colorScheme, "w-full")} style={{ height, width }}>
+        <LexicalComposer initialConfig={editorConfig}>
+          <ToolbarSync sync={sync} />
+          <Editor ref={ref} {...props} colorScheme={colorScheme} />
+        </LexicalComposer>
+      </div>
+    );
+  },
+);
+
+LexicalEditor.displayName = "LexicalEditor";
+
+export default LexicalEditor;

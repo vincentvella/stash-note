@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { ElementFormatType } from "lexical";
-import { NonFunctionProperties } from "./toolbar/types";
+import { NonFunctionProperties } from "./external/types";
 import { Platform } from "react-native";
 
 export const MIN_ALLOWED_FONT_SIZE = 8;

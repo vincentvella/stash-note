@@ -1,7 +1,7 @@
 import { ScrollView } from "react-native";
 import { ToolbarIcon } from "./toolbar-item";
 import { ToolbarProps } from "./types";
-import { useExternalEditorStore } from "../useExternalEditorStore";
+import { useExternalEditorStore } from "./useExternalEditorStore";
 
 export const Toolbar = ({ editorRef }: ToolbarProps) => {
   const setIsFormatting = useExternalEditorStore(

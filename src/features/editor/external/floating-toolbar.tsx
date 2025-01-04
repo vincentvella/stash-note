@@ -1,11 +1,11 @@
-import { KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
+import { KeyboardAvoidingView, Platform } from "react-native";
 import { ToolbarRef } from "../plugins/toolbar-plugin";
 import { Toolbar } from "./toolbar";
 import { useKeyboardVerticalOffset } from "./useKeyboardVerticalOffset";
 import { FormattingToolbar } from "./formatting-toolbar";
-import { CommandPopup } from "./command-popup";
-import { LanguageSelector } from "./language-selector";
-import { LinkEditToolbar } from "./link-edit-toolbar";
+import { CommandPopup } from "./popups/command-popup";
+import { LanguageSelector } from "./popups/language-popup";
+import { LinkEditToolbar } from "./popups/link-edit-popup";
 import { cn } from "@/src/utilities/cn";
 
 type FloatingToolbarProps = {

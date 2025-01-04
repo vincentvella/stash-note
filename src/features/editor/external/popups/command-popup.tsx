@@ -1,14 +1,14 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
-import { Text } from "../../core/text";
+import { Text } from "../../../core/text";
 import { useExternalEditorStore } from "../useExternalEditorStore";
-import Button from "../../core/button";
-import { NonFunctionProperties, ToolbarProps } from "./types";
+import Button from "../../../core/button";
+import { NonFunctionProperties, ToolbarProps } from "../types";
 import type { HeadingTagType } from "@lexical/rich-text";
 import { BlurView } from "expo-blur";
-import { ToolbarIcon } from "./toolbar-item";
-import { EditorState, useToolbarState } from "../useToolbarState";
+import { ToolbarIcon } from "../toolbar-item";
+import { EditorState, useToolbarState } from "../../useToolbarState";
 import { cn } from "@/src/utilities/cn";
 
 interface CommandItemProps extends ToolbarProps {

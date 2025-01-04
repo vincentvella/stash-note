@@ -6,7 +6,7 @@
  *
  */
 import { EditorThemeClasses } from "lexical";
-import "./styles.css";
+import "../styles.css";
 import { cn } from "@/src/utilities/cn";
 
 const theme: EditorThemeClasses = {
