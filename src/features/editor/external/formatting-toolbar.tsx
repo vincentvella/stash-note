@@ -71,6 +71,11 @@ export function FormattingToolbar({ editorRef }: FormattingToolbar) {
             onPress={() => editorRef?.current?.bulletedList()}
           />
           <ToolbarItem
+            evaluation={(state) => state.blockType === "number"}
+            icon="format-list-numbered"
+            onPress={() => editorRef?.current?.numberedList()}
+          />
+          <ToolbarItem
             evaluation={() => false}
             icon="format-indent-increase"
             onPress={() => editorRef?.current?.indent()}

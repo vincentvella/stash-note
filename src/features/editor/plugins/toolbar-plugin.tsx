@@ -34,7 +34,12 @@ import { TOGGLE_LINK_COMMAND } from "@lexical/link";
 import { forwardRef, useCallback, useEffect, useState } from "react";
 import { DOMImperativeFactory, useDOMImperativeHandle } from "expo/dom";
 import { getSelectedNode } from "../utils/getSelectedNode";
-import { formatBulletList, formatCode, formatHeading } from "../external/utils";
+import {
+  formatBulletList,
+  formatCode,
+  formatHeading,
+  formatNumberedList,
+} from "../external/utils";
 import { blockTypeToBlockName, useToolbarState } from "../useToolbarState";
 import { JSONValue } from "expo/build/dom/dom.types";
 
@@ -48,6 +53,7 @@ export interface ToolbarRef extends DOMImperativeFactory {
   alignRight: () => void;
   justify: () => void;
   bulletedList: () => void;
+  numberedList: () => void;
   indent: () => void;
   outdent: () => void;
   h1: () => void;
@@ -92,6 +98,7 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
       alignRight: () => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, "right"),
       justify: () => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, "justify"),
       bulletedList: () => formatBulletList(editor, blockType),
+      numberedList: () => formatNumberedList(editor, blockType),
       indent: () => editor.dispatchCommand(INDENT_CONTENT_COMMAND, undefined),
       outdent: () => editor.dispatchCommand(OUTDENT_CONTENT_COMMAND, undefined),
       h1: () => formatHeading(editor, blockType, "h1"),
@@ -155,6 +162,7 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
       addImage: (src) => {
         editor.dispatchCommand(INSERT_IMAGE_COMMAND, {
           src: src as string,
+          altText: "",
         });
       },
     }),
