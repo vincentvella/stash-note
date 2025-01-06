@@ -5,11 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  *
  */
-import {
-  $createCodeNode,
-  CODE_LANGUAGE_FRIENDLY_NAME_MAP,
-  CODE_LANGUAGE_MAP,
-} from "@lexical/code";
+import { $createCodeNode } from "@lexical/code";
 import {
   INSERT_CHECK_LIST_COMMAND,
   INSERT_ORDERED_LIST_COMMAND,
@@ -39,6 +35,7 @@ import {
   MAX_ALLOWED_FONT_SIZE,
   MIN_ALLOWED_FONT_SIZE,
 } from "../useToolbarState";
+import { getIsCurrentNodeLastChild } from "../utils/isCurrentNodeLastChild";
 
 // eslint-disable-next-line no-shadow
 export enum UpdateFontSizeType {
@@ -226,23 +223,14 @@ export const formatCode = (editor: LexicalEditor, blockType: string) => {
   if (blockType !== "code") {
     editor.update(() => {
       const root = $getRoot();
-      const lastRootChild = root.getLastChild();
       let selection = $getSelection();
       if (selection !== null) {
-        let isCurrentNodeLastChild = false;
+        const isCurrentNodeLastChild = getIsCurrentNodeLastChild();
         if (selection.isCollapsed()) {
-          isCurrentNodeLastChild =
-            (selection.getNodes().at(-1)?.getParent()?.is(lastRootChild) ||
-              selection.getNodes().at(-1)?.getParent()?.is(root)) ??
-            false;
           const codeNode = $createCodeNode();
           codeNode.setLanguage("js");
           $setBlocksType(selection, () => codeNode);
         } else {
-          isCurrentNodeLastChild =
-            (selection.getNodes().at(-1)?.getParent()?.is(lastRootChild) ||
-              selection.getNodes().at(-1)?.getParent()?.is(root)) ??
-            false;
           const textContent = selection.getTextContent();
           const codeNode = $createCodeNode();
           codeNode.setLanguage("js");

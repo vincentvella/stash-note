@@ -77,7 +77,7 @@ function LazyImage({
   className: string | null;
   height: "inherit" | number;
   imageRef: { current: null | HTMLImageElement };
-  maxWidth: number;
+  maxWidth?: number;
   src: string;
   width: "inherit" | number;
   onError: () => void;
@@ -113,7 +113,7 @@ export default function ImageComponent({
   altText: string;
   caption: LexicalEditor;
   height: "inherit" | number;
-  maxWidth: number;
+  maxWidth?: number;
   nodeKey: NodeKey;
   resizable: boolean;
   showCaption: boolean;

@@ -6,6 +6,7 @@ interface ExternalEditorState {
   isMetaMenuOpen: boolean;
   isSelectingLanguage: boolean;
   isUploadingImage: boolean;
+  isGifSelection: boolean;
   handleFormatting: () => void;
   handleNotFormatting: () => void;
   resetExternalEditorState: () => void;
@@ -13,6 +14,7 @@ interface ExternalEditorState {
   handleSelectingLanguage: () => void;
   handleSelectedLanguage: () => void;
   toggleUploadingImage: () => void;
+  toggleGifSelection: () => void;
 }
 
 const INITIAL_STATE: NonFunctionProperties<ExternalEditorState> = {
@@ -20,6 +22,7 @@ const INITIAL_STATE: NonFunctionProperties<ExternalEditorState> = {
   isMetaMenuOpen: false,
   isSelectingLanguage: false,
   isUploadingImage: false,
+  isGifSelection: false,
 };
 
 export const useExternalEditorStore = create<ExternalEditorState>()(
@@ -34,5 +37,6 @@ export const useExternalEditorStore = create<ExternalEditorState>()(
     handleSelectedLanguage: () => set({ isSelectingLanguage: false }),
     toggleUploadingImage: () =>
       set({ isUploadingImage: !get().isUploadingImage }),
+    toggleGifSelection: () => set({ isGifSelection: !get().isGifSelection }),
   }),
 );

@@ -66,6 +66,11 @@ export function FormattingToolbar({ editorRef }: FormattingToolbar) {
           />
           <AlignmentDropdown editorRef={editorRef} />
           <ToolbarItem
+            evaluation={(state) => state.blockType === "quote"}
+            icon="format-quote"
+            onPress={() => editorRef?.current?.quote()}
+          />
+          <ToolbarItem
             evaluation={(state) => state.blockType === "bullet"}
             icon="format-list-bulleted"
             onPress={() => editorRef?.current?.bulletedList()}

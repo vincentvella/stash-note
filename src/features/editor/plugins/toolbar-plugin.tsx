@@ -1,6 +1,8 @@
 import "../styles.css";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import {
+  $createParagraphNode,
+  $getRoot,
   $getSelection,
   $isElementNode,
   $isLineBreakNode,
@@ -15,10 +17,7 @@ import {
   OUTDENT_CONTENT_COMMAND,
   SELECTION_CHANGE_COMMAND,
 } from "lexical";
-import {
-  INSERT_IMAGE_COMMAND,
-  InsertImagePayload,
-} from "../plugins/image-plugin";
+import { INSERT_IMAGE_COMMAND } from "../plugins/image-plugin";
 import { $getSelectionStyleValueForProperty } from "@lexical/selection";
 import { $isCodeNode } from "@lexical/code";
 import { $isLinkNode } from "@lexical/link";
@@ -39,9 +38,11 @@ import {
   formatCode,
   formatHeading,
   formatNumberedList,
+  formatQuote,
 } from "../external/utils";
 import { blockTypeToBlockName, useToolbarState } from "../useToolbarState";
 import { JSONValue } from "expo/build/dom/dom.types";
+import { getIsCurrentNodeLastChild } from "../utils/isCurrentNodeLastChild";
 
 export interface ToolbarRef extends DOMImperativeFactory {
   bold: () => void;
@@ -106,6 +107,7 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
       h3: () => formatHeading(editor, blockType, "h3"),
       h4: () => formatHeading(editor, blockType, "h4"),
       h5: () => formatHeading(editor, blockType, "h5"),
+      quote: () => formatQuote(editor, blockType),
       link: () => {
         editor.update(() => {
           if (isLink) {
@@ -163,6 +165,13 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
         editor.dispatchCommand(INSERT_IMAGE_COMMAND, {
           src: src as string,
           altText: "",
+        });
+        editor.update(() => {
+          const root = $getRoot();
+          const isCurrentNodeLastChild = getIsCurrentNodeLastChild();
+          if (isCurrentNodeLastChild) {
+            root.append($createParagraphNode());
+          }
         });
       },
     }),

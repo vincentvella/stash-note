@@ -8,6 +8,7 @@ import { EditorState, useToolbarState } from "../useToolbarState";
 
 type ToolbarItemProps = {
   icon: ComponentProps<typeof Icon>["name"];
+  iconSize?: number;
   onPress: () => void;
 } & (
   | { name: keyof EditorState; evaluation?: never }
@@ -22,6 +23,7 @@ export const ToolbarItem = ({
   onPress,
   name,
   evaluation,
+  iconSize,
 }: ToolbarItemProps) => {
   const isActive = useToolbarState((state) =>
     name ? state[name] : evaluation(state),
@@ -30,7 +32,12 @@ export const ToolbarItem = ({
     onPress();
   }
   return (
-    <ToolbarIcon icon={icon} handlePress={handlePress} isActive={!!isActive} />
+    <ToolbarIcon
+      iconSize={iconSize}
+      icon={icon}
+      handlePress={handlePress}
+      isActive={!!isActive}
+    />
   );
 };
 
@@ -39,12 +46,14 @@ type ToolbarIconProps = {
   handlePress: () => void;
   isActive?: boolean;
   className?: string;
+  iconSize?: number;
 };
 
 export function ToolbarIcon({
   icon,
   handlePress,
   isActive = false,
+  iconSize = 24,
   className = "",
 }: ToolbarIconProps) {
   const iconColor = useIconColor();
@@ -57,7 +66,18 @@ export function ToolbarIcon({
       )}
     >
       <Button
-        icon={<Icon name={icon} size={24} color={iconColor} />}
+        icon={
+          <Icon
+            name={icon}
+            size={iconSize}
+            color={iconColor}
+            style={{
+              height: 24,
+              top: (24 - iconSize) / 2,
+              marginHorizontal: (24 - iconSize) / 2,
+            }}
+          />
+        }
         onPress={handlePress}
       />
     </View>

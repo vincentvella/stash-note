@@ -1,10 +1,4 @@
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Platform } from "react-native";
 import { ToolbarRef } from "../plugins/toolbar-plugin";
 import { Toolbar } from "./toolbar";
 import { useKeyboardVerticalOffset } from "./useKeyboardVerticalOffset";
@@ -13,9 +7,8 @@ import { CommandPopup } from "./popups/command-popup";
 import { LanguageSelector } from "./popups/language-popup";
 import { LinkEditToolbar } from "./popups/link-edit-popup";
 import { cn } from "@/src/utilities/cn";
-import { Text } from "../../core/text";
-import { BlurView } from "expo-blur";
 import { LoadingPopup } from "./popups/loading-popup";
+import TenorPopup from "./popups/tenor-popup";
 
 type FloatingToolbarProps = {
   editorRef: React.RefObject<ToolbarRef>;
@@ -67,6 +60,7 @@ export const FloatingToolbar = ({ editorRef }: FloatingToolbarProps) => {
       >
         <LinkEditToolbar editorRef={editorRef} />
       </KeyboardAvoidingView>
+      <TenorPopup editorRef={editorRef} />
       <LoadingPopup />
     </>
   );

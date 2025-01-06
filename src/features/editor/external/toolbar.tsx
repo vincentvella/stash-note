@@ -36,6 +36,7 @@ export const Toolbar = ({ editorRef }: ToolbarProps) => {
   const toggleMetaMenu = useExternalEditorStore(
     (state) => state.toggleMetaMenu,
   );
+  const toggleGif = useExternalEditorStore((state) => state.toggleGifSelection);
 
   const pickImageAsync = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
@@ -62,7 +63,6 @@ export const Toolbar = ({ editorRef }: ToolbarProps) => {
       }
     } else {
       toggleUploadingImage();
-      alert("You did not select any image.");
     }
   };
   return (
@@ -71,6 +71,7 @@ export const Toolbar = ({ editorRef }: ToolbarProps) => {
         <ToolbarIcon icon="rtt" handlePress={setIsFormatting} />
         <ToolbarIcon icon="image" handlePress={pickImageAsync} />
         <ToolbarIcon icon="keyboard-command" handlePress={toggleMetaMenu} />
+        <ToolbarIcon iconSize={40} icon="gif" handlePress={toggleGif} />
       </ScrollView>
     </>
   );
