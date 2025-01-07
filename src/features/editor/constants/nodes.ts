@@ -10,6 +10,7 @@ import { HorizontalRuleNode } from "@lexical/react/LexicalHorizontalRuleNode";
 import { HeadingNode, QuoteNode } from "@lexical/rich-text";
 import { TableCellNode, TableNode, TableRowNode } from "@lexical/table";
 import { ImageNode } from "../nodes/image-node";
+import { ExcalidrawNode } from "../excalidraw/nodes/excalidraw-node";
 
 export const nodes: Array<Klass<LexicalNode>> = [
   HeadingNode,
@@ -28,4 +29,5 @@ export const nodes: Array<Klass<LexicalNode>> = [
   HorizontalRuleNode,
   MarkNode,
   ImageNode,
+  ExcalidrawNode,
 ];

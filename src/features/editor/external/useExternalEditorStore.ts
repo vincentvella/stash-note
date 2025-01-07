@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import { NonFunctionProperties } from "./types";
+import { AppState, BinaryFiles } from "@excalidraw/excalidraw/types/types";
+import { ExcalidrawElement } from "@excalidraw/excalidraw/types/element/types";
 
 interface ExternalEditorState {
   isFormatting: boolean;
@@ -7,6 +9,11 @@ interface ExternalEditorState {
   isSelectingLanguage: boolean;
   isUploadingImage: boolean;
   isGifSelection: boolean;
+  excalidrawData: {
+    appState?: AppState;
+    files?: BinaryFiles;
+    elements?: ExcalidrawElement[];
+  };
   handleFormatting: () => void;
   handleNotFormatting: () => void;
   resetExternalEditorState: () => void;
@@ -23,6 +30,11 @@ const INITIAL_STATE: NonFunctionProperties<ExternalEditorState> = {
   isSelectingLanguage: false,
   isUploadingImage: false,
   isGifSelection: false,
+  excalidrawData: {
+    appState: undefined,
+    files: undefined,
+    elements: undefined,
+  },
 };
 
 export const useExternalEditorStore = create<ExternalEditorState>()(
