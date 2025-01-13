@@ -9,7 +9,7 @@ import { LinkEditToolbar } from "./popups/link-edit-popup";
 import { cn } from "@/src/utilities/cn";
 import { LoadingPopup } from "./popups/loading-popup";
 import TenorPopup from "./popups/tenor-popup";
-import { ExcalidrawModal } from "./excalidraw-modal";
+import { ExcalidrawPopup } from "./popups/excalidraw-popup";
 
 type FloatingToolbarProps = {
   editorRef: React.RefObject<ToolbarRef>;
@@ -71,7 +71,7 @@ export const FloatingToolbar = ({ editorRef }: FloatingToolbarProps) => {
         )}
         keyboardVerticalOffset={keyboardVerticalOffset}
       >
-        <ExcalidrawModal />
+        <ExcalidrawPopup />
       </KeyboardAvoidingView>
       <TenorPopup editorRef={editorRef} />
       <LoadingPopup />
