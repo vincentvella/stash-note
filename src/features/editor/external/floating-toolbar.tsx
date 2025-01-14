@@ -3,13 +3,13 @@ import { ToolbarRef } from "../plugins/toolbar-plugin";
 import { Toolbar } from "./toolbar";
 import { useKeyboardVerticalOffset } from "./useKeyboardVerticalOffset";
 import { FormattingToolbar } from "./formatting-toolbar";
-import { CommandPopup } from "./popups/command-popup";
-import { LanguageSelector } from "./popups/language-popup";
-import { LinkEditToolbar } from "./popups/link-edit-popup";
+import { CommandPopup } from "./modals/command";
+import { LanguageSelector } from "./modals/language";
+import { LinkEditToolbar } from "./modals/link-edit";
 import { cn } from "@/src/utilities/cn";
-import { LoadingPopup } from "./popups/loading-popup";
-import TenorPopup from "./popups/tenor-popup";
-import { ExcalidrawPopup } from "./popups/excalidraw-popup";
+import { LoadingPopup } from "./modals/loading";
+import TenorPopup from "./modals/tenor";
+import { ExcalidrawPopup } from "./modals/excalidraw";
 
 type FloatingToolbarProps = {
   editorRef: React.RefObject<ToolbarRef>;

@@ -12,7 +12,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { ScrollView, View } from "react-native";
 import { ToolbarIcon, ToolbarItem } from "./toolbar-item";
-import { AlignmentDropdown } from "./popups/alignment-poppup";
+import { AlignmentDropdown } from "./modals/alignment";
 import Button from "../../core/button";
 import { Text } from "../../core/text";
 import { useToolbarState } from "../useToolbarState";
