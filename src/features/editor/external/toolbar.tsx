@@ -7,6 +7,7 @@ import { supabase } from "@/src/db/SupaLegend";
 import { decode } from "base64-arraybuffer";
 import { useSession } from "@/src/auth/session-context";
 import { v4 as uuidv4 } from "uuid";
+import ExcalidrawIcon from "./assets/excalidraw";
 
 async function uploadFile(
   filePath: string,
@@ -37,6 +38,13 @@ export const Toolbar = ({ editorRef }: ToolbarProps) => {
     (state) => state.toggleMetaMenu,
   );
   const toggleGif = useExternalEditorStore((state) => state.toggleGifSelection);
+  const resetExcalidrawData = useExternalEditorStore(
+    (state) => state.resetExcalidrawData,
+  );
+  function handleModifyExcalidraw() {
+    resetExcalidrawData();
+    editorRef?.current?.openExcalidrawModal();
+  }
 
   const pickImageAsync = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
@@ -72,6 +80,7 @@ export const Toolbar = ({ editorRef }: ToolbarProps) => {
         <ToolbarIcon icon="image" handlePress={pickImageAsync} />
         <ToolbarIcon icon="keyboard-command" handlePress={toggleMetaMenu} />
         <ToolbarIcon iconSize={40} icon="gif" handlePress={toggleGif} />
+        <ExcalidrawIcon onPress={handleModifyExcalidraw} />
       </ScrollView>
     </>
   );

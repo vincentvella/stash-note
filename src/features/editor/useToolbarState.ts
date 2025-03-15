@@ -7,11 +7,6 @@ export const MIN_ALLOWED_FONT_SIZE = 8;
 export const MAX_ALLOWED_FONT_SIZE = 72;
 export const DEFAULT_FONT_SIZE = 15;
 
-const rootTypeToRootName = {
-  root: "Root",
-  table: "Table",
-};
-
 export const blockTypeToBlockName = {
   bullet: "Bulleted List",
   check: "Check List",
@@ -64,6 +59,7 @@ export interface EditorState {
   isH4: boolean;
   isH5: boolean;
   isH6: boolean;
+  isModifyingExcalidraw: boolean;
   set: SetterFunction;
   syncAll: SyncFunction;
   reset: () => void;
@@ -101,6 +97,7 @@ const INITIAL_TOOLBAR_STATE: NonFunctionProperties<EditorState> = {
   isH4: false,
   isH5: false,
   isH6: false,
+  isModifyingExcalidraw: false,
   rootType: "root",
 };
 
@@ -110,6 +107,7 @@ export const useToolbarState = create<EditorState>()((set) => ({
     set({ [key]: value });
   },
   syncAll: (state) => {
+    console.log("syncing all...");
     // Only need to sync when used within a webview
     if (Platform.OS === "ios" || Platform.OS === "android") {
       set(state);

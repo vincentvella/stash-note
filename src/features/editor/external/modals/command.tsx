@@ -52,7 +52,7 @@ function CommandItem({
   );
 }
 
-export function CommandPopup({ editorRef }: ToolbarProps) {
+export function CommandModal({ editorRef }: ToolbarProps) {
   const isMetaMenuOpen = useExternalEditorStore(
     (state) => state.isMetaMenuOpen,
   );

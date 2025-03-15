@@ -16,6 +16,8 @@ import { supabase } from "@/src/db/SupaLegend";
 import { cn } from "@/src/utilities/cn";
 import { useKeyboardVerticalOffset } from "./external/useKeyboardVerticalOffset";
 import { behavior } from "./constants";
+import { useExternalEditorStore } from "./external/useExternalEditorStore";
+import { AppState } from "@excalidraw/excalidraw/types/types";
 
 type EditorProps = {
   setEditorState: (state: string) => void;
@@ -53,6 +55,13 @@ export function Editor({
   const { colorScheme } = useTheme();
   const [layout, setLayout] = useState<LayoutRectangle>();
   const syncAll = useToolbarState((state) => state.syncAll);
+  const setExcalidrawData = useExternalEditorStore(
+    (state) => state.setExcalidrawData,
+  );
+  const setExcalidrawNodeKey = useExternalEditorStore(
+    (state) => state.setExcalidrawNodeKey,
+  );
+
   function sync(state: NonFunctionProperties<EditorState>) {
     syncAll(state);
   }
@@ -65,6 +74,13 @@ export function Editor({
       );
       await supabase.storage.from("note_images").remove([file]);
     }
+  }
+
+  function handleEditExcalidrawData(nodeKey: string, data: string) {
+    const { elements = [], files = {} } = JSON.parse(data);
+    const appState = { theme: "dark" } as AppState;
+    setExcalidrawNodeKey(nodeKey);
+    setExcalidrawData({ elements, files, appState });
   }
 
   const keyboardVerticalOffset = useKeyboardVerticalOffset();
@@ -89,6 +105,7 @@ export function Editor({
               value={value}
               setEditorState={setEditorState}
               handleImageDelete={handleImageDelete}
+              handleEditExcalidrawData={handleEditExcalidrawData}
               lastUpdatedDevice={lastUpdatedDevice}
               currentDeviceId={currentDeviceId}
               platform={Platform.OS}

@@ -13,7 +13,7 @@ import { useExternalEditorStore } from "../useExternalEditorStore";
 
 const behavior = Platform.OS === "ios" ? "padding" : "height";
 
-export function LoadingPopup() {
+export function LoadingModal() {
   const isLoading = useExternalEditorStore((state) => state.isUploadingImage);
   const keyboardVerticalOffset = useKeyboardVerticalOffset();
   if (!isLoading) {

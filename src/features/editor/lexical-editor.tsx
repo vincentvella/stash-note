@@ -70,6 +70,7 @@ type EditorProps = {
   platform: string;
   sync: (state: NonFunctionProperties<EditorState>) => void;
   handleImageDelete: (url: string) => void;
+  handleEditExcalidrawData: (nodeKey: string, data: string) => void;
   dom: import("expo/dom").DOMProps;
 };
 
@@ -92,7 +93,14 @@ function useLowerCase() {
 
 const Editor = forwardRef<
   ToolbarRef,
-  Omit<EditorProps, "width" | "height" | "sync" | "handleImageDelete">
+  Omit<
+    EditorProps,
+    | "width"
+    | "height"
+    | "sync"
+    | "handleImageDelete"
+    | "handleEditExcalidrawData"
+  >
 >(function RichTextEditor(
   { setEditorState, colorScheme, value, lastUpdatedDevice, currentDeviceId },
   ref,
@@ -175,7 +183,15 @@ const Editor = forwardRef<
 
 const LexicalEditor = forwardRef<ToolbarRef, EditorProps>(
   function RichTextEditor(
-    { width, height, sync, colorScheme, handleImageDelete, ...props },
+    {
+      width,
+      height,
+      sync,
+      colorScheme,
+      handleImageDelete,
+      handleEditExcalidrawData,
+      ...props
+    },
     ref,
   ) {
     return (
@@ -187,7 +203,10 @@ const LexicalEditor = forwardRef<ToolbarRef, EditorProps>(
         )}
         style={{ height, width }}
       >
-        <CustomHandlerCtxProvider handleImageDelete={handleImageDelete}>
+        <CustomHandlerCtxProvider
+          handleImageDelete={handleImageDelete}
+          handleEditExcalidrawData={handleEditExcalidrawData}
+        >
           <LexicalComposer initialConfig={editorConfig}>
             <ToolbarSync sync={sync} />
             <Editor ref={ref} {...props} colorScheme={colorScheme} />

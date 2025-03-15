@@ -1,6 +1,4 @@
 import type { NodeKey } from "lexical";
-
-import { AppState, BinaryFiles } from "@excalidraw/excalidraw/types/types";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { useLexicalEditable } from "@lexical/react/useLexicalEditable";
 import { useLexicalNodeSelection } from "@lexical/react/useLexicalNodeSelection";
@@ -15,10 +13,9 @@ import {
 } from "lexical";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import * as React from "react";
-
 import ExcalidrawImage from "./image";
-import { $isExcalidrawNode } from "../nodes/excalidraw-node";
-import { ExcalidrawInitialElements } from "../types";
+import { useCustomHandlerCtx } from "../../context/custom-event-ctx";
+import { useToolbarState } from "../../useToolbarState";
 
 export default function ExcalidrawComponent({
   nodeKey,
@@ -37,6 +34,8 @@ export default function ExcalidrawComponent({
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const [isSelected, setSelected, clearSelection] =
     useLexicalNodeSelection(nodeKey);
+  const { handleEditExcalidrawData } = useCustomHandlerCtx();
+  const set = useToolbarState((state) => state.set);
 
   const $onDelete = useCallback(
     (event: KeyboardEvent) => {
@@ -100,40 +99,9 @@ export default function ExcalidrawComponent({
     );
   }, [clearSelection, editor, isSelected, $onDelete, setSelected, isEditable]);
 
-  const deleteNode = useCallback(() => {
-    return editor.update(() => {
-      const node = $getNodeByKey(nodeKey);
-      if (node) {
-        node.remove();
-      }
-    });
-  }, [editor, nodeKey]);
-
-  const setData = (
-    els: ExcalidrawInitialElements,
-    aps: Partial<AppState>,
-    fls: BinaryFiles,
-  ) => {
-    return editor.update(() => {
-      const node = $getNodeByKey(nodeKey);
-      if ($isExcalidrawNode(node)) {
-        if ((els && els.length > 0) || Object.keys(fls).length > 0) {
-          node.setData(
-            JSON.stringify({
-              appState: aps,
-              elements: els,
-              files: fls,
-            }),
-          );
-        } else {
-          node.remove();
-        }
-      }
-    });
-  };
-
   const openModal = useCallback(() => {
-    // Trigger the excalidraw modal
+    handleEditExcalidrawData(nodeKey, data);
+    set("isModifyingExcalidraw", true);
   }, []);
 
   const {
@@ -144,26 +112,8 @@ export default function ExcalidrawComponent({
 
   return (
     <>
-      {/* {isEditable && isModalOpen && ( */}
-      {/*   <ExcalidrawModal */}
-      {/*     initialElements={elements} */}
-      {/*     initialFiles={files} */}
-      {/*     initialAppState={appState} */}
-      {/*     isShown={isModalOpen} */}
-      {/*     onDelete={deleteNode} */}
-      {/*     onClose={closeModal} */}
-      {/*     onSave={(els, aps, fls) => { */}
-      {/*       setData(els, aps, fls); */}
-      {/*       setModalOpen(false); */}
-      {/*     }} */}
-      {/*     closeOnClickOutside={false} */}
-      {/*   /> */}
-      {/* )} */}
       {elements.length > 0 && (
-        <button
-          ref={buttonRef}
-          className={`excalidraw-button ${isSelected ? "selected" : ""}`}
-        >
+        <button ref={buttonRef} className="relative" style={{ width, height }}>
           <ExcalidrawImage
             imageContainerRef={imageContainerRef}
             className="image"
@@ -175,12 +125,14 @@ export default function ExcalidrawComponent({
           />
           {isSelected && isEditable && (
             <div
-              className="image-edit-button"
+              className="bg-gray-200 p-1 rounded-md absolute top-1 right-1 text-black"
               role="button"
               tabIndex={0}
               onMouseDown={(event) => event.preventDefault()}
               onClick={openModal}
-            />
+            >
+              Edit
+            </div>
           )}
         </button>
       )}

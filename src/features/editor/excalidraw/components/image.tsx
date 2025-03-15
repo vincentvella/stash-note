@@ -82,7 +82,7 @@ export default function ExcalidrawImage({
   width = "inherit",
   height = "inherit",
 }: Props): JSX.Element {
-  const [Svg, setSvg] = useState<SVGElement | null>(null);
+  const [svg, setSvg] = useState<SVGElement | null>(null);
 
   useEffect(() => {
     const setContent = async () => {
@@ -96,7 +96,9 @@ export default function ExcalidrawImage({
       svg.setAttribute("width", "100%");
       svg.setAttribute("height", "100%");
       svg.setAttribute("display", "block");
-
+      if (appState.theme === "dark") {
+        svg.setAttribute("filter", "invert(93%) hue-rotate(180deg)");
+      }
       setSvg(svg);
     };
     setContent();
@@ -121,7 +123,7 @@ export default function ExcalidrawImage({
       }}
       className={rootClassName ?? ""}
       style={containerStyle}
-      dangerouslySetInnerHTML={{ __html: Svg?.outerHTML ?? "" }}
+      dangerouslySetInnerHTML={{ __html: svg?.outerHTML ?? "" }}
     />
   );
 }

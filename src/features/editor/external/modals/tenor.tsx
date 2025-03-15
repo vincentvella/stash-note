@@ -5,7 +5,7 @@ import { useExternalEditorStore } from "../useExternalEditorStore";
 import { ToolbarRef } from "../../plugins/toolbar-plugin";
 import { Gif } from "../../tenor/types";
 
-export default function TenorPopup({
+export default function TenorModal({
   editorRef,
 }: {
   editorRef: React.RefObject<ToolbarRef>;

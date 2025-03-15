@@ -2,6 +2,7 @@ import { PropsWithChildren, createContext, useContext } from "react";
 
 type CustomHandlerCtxProps = {
   handleImageDelete: (url: string) => void;
+  handleEditExcalidrawData: (nodeKey: string, data: string) => void;
 };
 
 const CustomHandlerCtx = createContext<CustomHandlerCtxProps | undefined>(
@@ -23,9 +24,12 @@ export default CustomHandlerCtx;
 export function CustomHandlerCtxProvider({
   children,
   handleImageDelete,
+  handleEditExcalidrawData,
 }: PropsWithChildren<CustomHandlerCtxProps>) {
   return (
-    <CustomHandlerCtx.Provider value={{ handleImageDelete }}>
+    <CustomHandlerCtx.Provider
+      value={{ handleImageDelete, handleEditExcalidrawData }}
+    >
       {children}
     </CustomHandlerCtx.Provider>
   );

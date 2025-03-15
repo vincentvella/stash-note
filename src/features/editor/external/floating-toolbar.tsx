@@ -3,13 +3,13 @@ import { ToolbarRef } from "../plugins/toolbar-plugin";
 import { Toolbar } from "./toolbar";
 import { useKeyboardVerticalOffset } from "./useKeyboardVerticalOffset";
 import { FormattingToolbar } from "./formatting-toolbar";
-import { CommandPopup } from "./modals/command";
+import { CommandModal } from "./modals/command";
 import { LanguageSelector } from "./modals/language";
 import { LinkEditToolbar } from "./modals/link-edit";
 import { cn } from "@/src/utilities/cn";
-import { LoadingPopup } from "./modals/loading";
-import TenorPopup from "./modals/tenor";
-import { ExcalidrawPopup } from "./modals/excalidraw";
+import { LoadingModal } from "./modals/loading";
+import TenorModal from "./modals/tenor";
+import { ExcalidrawModal } from "./modals/excalidraw";
 
 type FloatingToolbarProps = {
   editorRef: React.RefObject<ToolbarRef>;
@@ -43,7 +43,7 @@ export const FloatingToolbar = ({ editorRef }: FloatingToolbarProps) => {
         className={cn("absolute w-full", "bottom-0 top-0 justify-center")}
         keyboardVerticalOffset={keyboardVerticalOffset}
       >
-        <CommandPopup editorRef={editorRef} />
+        <CommandModal editorRef={editorRef} />
       </KeyboardAvoidingView>
       <KeyboardAvoidingView
         pointerEvents="box-none"
@@ -71,10 +71,10 @@ export const FloatingToolbar = ({ editorRef }: FloatingToolbarProps) => {
         )}
         keyboardVerticalOffset={keyboardVerticalOffset}
       >
-        <ExcalidrawPopup />
+        <ExcalidrawModal editorRef={editorRef} />
       </KeyboardAvoidingView>
-      <TenorPopup editorRef={editorRef} />
-      <LoadingPopup />
+      <TenorModal editorRef={editorRef} />
+      <LoadingModal />
     </>
   );
 };

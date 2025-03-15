@@ -1,34 +1,42 @@
-import { BottomSheet } from "@/src/features/core/bottom-sheet";
 import ExcalidrawModalContent from "../../excalidraw/ui/excalidraw";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useExternalEditorStore } from "../useExternalEditorStore";
-import { AppState } from "@excalidraw/excalidraw/types/types";
+import { AppState, BinaryFiles } from "@excalidraw/excalidraw/types/types";
 import { LayoutChangeEvent, LayoutRectangle, View } from "react-native";
 import Button from "@/src/features/core/button";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useToolbarState } from "../../useToolbarState";
+import { ToolbarProps } from "../types";
+import { ExcalidrawInitialElements } from "../../excalidraw/types";
 
-export function ExcalidrawPopup() {
+function ExcalidrawComponent({ editorRef }: ToolbarProps) {
   const {
     elements = [],
     files = {},
     appState = { theme: "dark" } as AppState,
   } = useExternalEditorStore((state) => state.excalidrawData);
-  const bottomSheetRef = useRef<BottomSheet>(null);
+
+  const nodeKey = useExternalEditorStore((state) => state.excalidrawNodeKey);
   const [layout, setLayout] = useState<LayoutRectangle | undefined>();
-
-  function handleBottomSheetChange(index: number) {
-    if (index === -1) {
-      console.log("close");
-      // toggleGifSelection();
-    }
-  }
-
-  useEffect(() => {
-    bottomSheetRef.current?.expand();
-  }, []);
 
   const handleLayout = (event: LayoutChangeEvent) => {
     setLayout(event.nativeEvent.layout);
+  };
+
+  function handleClose() {
+    editorRef.current?.closeExcalidrawModal();
+  }
+
+  const setExcalidrawData = useExternalEditorStore(
+    (state) => state.setExcalidrawData,
+  );
+
+  const onChange = (
+    elements: ExcalidrawInitialElements,
+    appState: AppState,
+    files: BinaryFiles,
+  ) => {
+    setExcalidrawData({ elements, files, appState });
   };
 
   const { bottom } = useSafeAreaInsets();
@@ -43,15 +51,7 @@ export function ExcalidrawPopup() {
             initialAppState={appState}
             initialFiles={files}
             initialElements={elements}
-            onClose={() => {
-              console.log("close");
-            }}
-            onDelete={() => {
-              console.log("delete");
-            }}
-            onSave={() => {
-              console.log("save");
-            }}
+            onChange={onChange}
           />
         )}
       </View>
@@ -59,14 +59,38 @@ export function ExcalidrawPopup() {
         <Button
           className="flex-1 p-4 m-2 bg-neutral-600 rounded-lg"
           title="Cancel"
-          onPress={() => {}}
+          onPress={handleClose}
         />
         <Button
           className="flex-1 p-4 m-2 bg-primary rounded-lg"
-          title="Save"
-          onPress={() => {}}
+          title={nodeKey ? "Update" : "Save"}
+          onPress={() => {
+            nodeKey
+              ? editorRef?.current?.updateExcalidrawData(
+                  JSON.stringify({
+                    nodeKey,
+                    excalidrawData: { elements, files, appState },
+                  }),
+                )
+              : editorRef?.current?.addExcalidrawNode(
+                  JSON.stringify({
+                    elements,
+                    files,
+                    appState,
+                  }),
+                );
+          }}
         />
       </View>
     </View>
   );
+}
+
+export function ExcalidrawModal({ editorRef }: ToolbarProps) {
+  const { isModifyingExcalidraw } = useToolbarState();
+  if (!isModifyingExcalidraw) {
+    return null;
+  }
+
+  return <ExcalidrawComponent editorRef={editorRef} />;
 }

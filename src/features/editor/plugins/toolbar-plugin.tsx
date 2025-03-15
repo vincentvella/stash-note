@@ -2,8 +2,10 @@ import "../styles.css";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import {
   $createParagraphNode,
+  $getNodeByKey,
   $getRoot,
   $getSelection,
+  $insertNodes,
   $isElementNode,
   $isLineBreakNode,
   $isRangeSelection,
@@ -27,6 +29,7 @@ import {
   $findMatchingParent,
   $getNearestNodeOfType,
   mergeRegister,
+  $wrapNodeInElement,
 } from "@lexical/utils";
 import { $isTableNode, $isTableSelection } from "@lexical/table";
 import { TOGGLE_LINK_COMMAND } from "@lexical/link";
@@ -43,6 +46,10 @@ import {
 import { blockTypeToBlockName, useToolbarState } from "../useToolbarState";
 import { JSONValue } from "expo/build/dom/dom.types";
 import { getIsCurrentNodeLastChild } from "../utils/isCurrentNodeLastChild";
+import {
+  $createExcalidrawNode,
+  $isExcalidrawNode,
+} from "../excalidraw/nodes/excalidraw-node";
 
 export interface ToolbarRef extends DOMImperativeFactory {
   bold: () => void;
@@ -69,6 +76,10 @@ export interface ToolbarRef extends DOMImperativeFactory {
   code: () => void;
   setCodeLanguage: (language: JSONValue) => void;
   addImage: (src: JSONValue) => void;
+  openExcalidrawModal: () => void;
+  closeExcalidrawModal: () => void;
+  addExcalidrawNode: (data: JSONValue) => void;
+  updateExcalidrawData: (data: JSONValue) => void;
 }
 
 type ToolbarProps = {};
@@ -171,6 +182,39 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
           const isCurrentNodeLastChild = getIsCurrentNodeLastChild();
           if (isCurrentNodeLastChild) {
             root.append($createParagraphNode());
+          }
+        });
+      },
+      openExcalidrawModal: () => {
+        set("isModifyingExcalidraw", true);
+      },
+      closeExcalidrawModal: () => {
+        set("isModifyingExcalidraw", false);
+      },
+      addExcalidrawNode: (data) => {
+        set("isModifyingExcalidraw", false);
+        editor.update(() => {
+          const excalidrawNode = $createExcalidrawNode();
+          excalidrawNode.setData(data as string);
+          $insertNodes([excalidrawNode]);
+          if ($isRootOrShadowRoot(excalidrawNode.getParentOrThrow())) {
+            $wrapNodeInElement(
+              excalidrawNode,
+              $createParagraphNode,
+            ).selectEnd();
+          }
+        });
+      },
+      updateExcalidrawData: (data) => {
+        set("isModifyingExcalidraw", false);
+        editor.update(() => {
+          const { nodeKey, excalidrawData } = JSON.parse(data as string) as {
+            nodeKey: string;
+            excalidrawData: JSONValue;
+          };
+          const excalidrawNode = $getNodeByKey(nodeKey);
+          if ($isExcalidrawNode(excalidrawNode)) {
+            excalidrawNode.setData(JSON.stringify(excalidrawData));
           }
         });
       },
@@ -321,10 +365,6 @@ export default forwardRef<ToolbarRef, ToolbarProps>(function ToolbarPlugin(
       }),
     );
   }, [$updateToolbar, editor]);
-
-  // const insertGifOnClick = (payload: InsertImagePayload) => {
-  //   activeEditor.dispatchCommand(INSERT_IMAGE_COMMAND, payload);
-  // };
 
   return null;
 });
