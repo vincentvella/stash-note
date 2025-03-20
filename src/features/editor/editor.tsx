@@ -97,23 +97,25 @@ export function Editor({
           onLayout={(e) => setLayout(e.nativeEvent.layout)}
         >
           {layout && (
-            <LexicalEditor
-              ref={ref}
-              dom={{ onMessage }}
-              sync={sync}
-              colorScheme={colorScheme}
-              value={value}
-              setEditorState={setEditorState}
-              handleImageDelete={handleImageDelete}
-              handleEditExcalidrawData={handleEditExcalidrawData}
-              lastUpdatedDevice={lastUpdatedDevice}
-              currentDeviceId={currentDeviceId}
-              platform={Platform.OS}
-              width={layout.width}
-              height={layout.height}
-            />
+            <View style={{ width: layout.width, height: layout.height }}>
+              <LexicalEditor
+                ref={ref}
+                dom={{ onMessage }}
+                sync={sync}
+                colorScheme={colorScheme}
+                value={value}
+                setEditorState={setEditorState}
+                handleImageDelete={handleImageDelete}
+                handleEditExcalidrawData={handleEditExcalidrawData}
+                lastUpdatedDevice={lastUpdatedDevice}
+                currentDeviceId={currentDeviceId}
+                platform={Platform.OS}
+                width={layout.width}
+                height={layout.height}
+              />
+              <View className={cn(Platform.OS === "web" ? "mb-14" : "mb-16")} />
+            </View>
           )}
-          <View className={cn(Platform.OS === "web" ? "mb-14" : "mb-16")} />
         </View>
       </KeyboardAvoidingView>
       <FloatingToolbar editorRef={ref} />

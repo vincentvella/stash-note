@@ -2,7 +2,6 @@
 import "./styles.css";
 import "../../../global.css";
 
-import { AutoFocusPlugin } from "@lexical/react/LexicalAutoFocusPlugin";
 import {
   InitialConfigType,
   LexicalComposer,
@@ -155,7 +154,6 @@ const Editor = forwardRef<
         />
         <ListPlugin />
         <CheckListPlugin />
-        <AutoFocusPlugin />
         <AutoLinkPlugin matchers={MATCHERS} />
         <HashtagPlugin />
         <HorizontalRulePlugin />
@@ -195,14 +193,7 @@ const LexicalEditor = forwardRef<ToolbarRef, EditorProps>(
     ref,
   ) {
     return (
-      <div
-        className={cn(
-          colorScheme,
-          "w-full h-full",
-          !IS_DOM && "overflow-scroll",
-        )}
-        style={{ height, width }}
-      >
+      <div className={cn(colorScheme, !IS_DOM && "overflow-scroll")}>
         <CustomHandlerCtxProvider
           handleImageDelete={handleImageDelete}
           handleEditExcalidrawData={handleEditExcalidrawData}
